@@ -31,6 +31,8 @@ export class CompanyFindComponent {
 
   public error = '';
   public fortune: CompanyFortune;
+  /** 目前筆劃不是吉時，建議改用的筆劃 */
+  public luckNums: number[] = [];
   public numGroups: number[][] = [];
   public currentGroup: number[];
   /** 已選的字 */
@@ -59,14 +61,24 @@ export class CompanyFindComponent {
     this.step = -1;
     this.numGroups = [];
     this.fortune = undefined;
+    this.luckNums = [];
     this.error = '';
     if (!(total >= 1 && total <= CompanyFindComponent.maxTotal) || total % 1 != 0) {
       this.error = '請輸入 1 到 ' + CompanyFindComponent.maxTotal + ' 的整數';
       return;
     }
     this.fortune = CompanyFortuneService.getFortuneByNum(total);
+    this.luckNums = CompanyFortuneService.getNearLuckNums(total, CompanyFindComponent.maxTotal);
     this.numGroups = CompanyFortuneService.getNumGroup(total, count)
       .filter(group => group.every(num => this.fiveType.some(type => WordHome.getByNum(num)[type].length > 0)));
+  }
+
+  /**
+   * 改用建議的筆劃
+   */
+  public changeTotal(num: number) {
+    this.form.total = num;
+    this.findNumGroup();
   }
 
   /**

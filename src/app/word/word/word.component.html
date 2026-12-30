@@ -27,7 +27,8 @@
     <button type="button" class="cui-button bg-dark" (click)="download()">下載字典</button>
     <button type="button" class="cui-button bg-dark" (click)="downloadExtra()">下載補充字典</button>
   </div>
-  <p class="hint">修改與刪除只在目前頁面有效，重新整理就會還原。要保留時請下載字典，再取代專案 assets/js 裡的 words.js 或 words-extra.js。</p>
+  <p class="hint">輸入字可以查筆劃、讀音、五行與字義，也可以只用筆劃或五行找字。點欄位標題可以排序。</p>
+  <p class="hint">修改與刪除只在目前頁面有效，重新整理就會還原。<a [routerLink]="['/guide']" [queryParams]="{topic: 'word'}">如何保留修改？</a></p>
 </form>
 <div class="view-content" [appInitElement]="grid.getElement()"></div>
 <app-word-dialog [onComplete]="onComplete"></app-word-dialog>

@@ -70,6 +70,16 @@
   }
 }
 
+.main-header .guide-link {
+  display: inline-block;
+  margin-right: .5em;
+  padding: .2em .8em;
+  border: 1px solid #fff;
+  border-radius: 1em;
+  color: #fff;
+  text-decoration: none;
+}
+
 .main-header button.icon-button {
   padding: 2px 7px;
   border: 0;

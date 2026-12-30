@@ -1,4 +1,7 @@
 <ng-container *ngIf="result">
+  <p class="hint">
+    <a [routerLink]="['/guide']" [queryParams]="{topic: 'terms'}">五格、三才是什麼？</a>
+  </p>
   <div class="grids">
     <div class="grid" *ngFor="let grid of result.grids">
       <div class="grid-name">{{grid.name}}</div>
@@ -18,6 +21,7 @@
   </div>
 
   <h3>詳細說明</h3>
+  <p class="hint">點選項目可以展開說明。</p>
   <details>
     <summary>三才總論</summary>
     <p class="long-text">{{result.three.content}}</p>

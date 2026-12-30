@@ -1,0 +1,102 @@
+<div class="page">
+  <h2>我想做什麼？</h2>
+  <ul>
+    <li>已經有名字，想知道好不好：<a [routerLink]="AppRoute.Name.Fortune">姓名運勢</a>、<a [routerLink]="AppRoute.Company.Name">公司名稱運勢</a></li>
+    <li>還沒決定名字，想找適合的：<a [routerLink]="AppRoute.Name.Find">找姓名</a>、<a [routerLink]="AppRoute.Company.Find">找公司名稱</a></li>
+    <li>想查一個字的筆劃、五行或意思：<a [routerLink]="AppRoute.Word.Word">字典</a></li>
+  </ul>
+
+  <h2>操作步驟</h2>
+  <p class="hint">點選項目可以展開說明。</p>
+  <details [open]="topic == 'name-fortune'">
+    <summary>看姓名運勢</summary>
+    <ol>
+      <li>分別輸入姓和名，各一或兩個字。</li>
+      <li>按「看運勢」。</li>
+      <li>先看五格與三才的吉凶，再點選「詳細說明」的項目看內容。</li>
+      <li>最下方有每個字的筆劃、五行與字義。</li>
+    </ol>
+  </details>
+  <details [open]="topic == 'name-find'">
+    <summary>找姓名</summary>
+    <ol>
+      <li>輸入姓，系統會自動列出適合的三才配置。</li>
+      <li>點一個標示「吉」的配置。不確定時任選一個即可。</li>
+      <li>依序點選第一個字和第二個字。喜歡的字沒出現時，可以勾選「顯示罕用字」，或改選其他三才配置。</li>
+      <li>看結果。不滿意可以按「換第一個字」、「換第二個字」，或點上方的步驟重選。</li>
+    </ol>
+    <p>這裡只能找兩個字的名。單名請用「姓名運勢」試算。</p>
+  </details>
+  <details [open]="topic == 'company-name'">
+    <summary>看公司名稱運勢</summary>
+    <ol>
+      <li>第一欄輸入公司自己的名字，例如「鴻海」。</li>
+      <li>第二欄輸入後面的部分，例如「股份有限公司」。</li>
+      <li>按「看運勢」。主運是公司自己的名字，總運勢是公司全名，主運的比重較大。</li>
+    </ol>
+  </details>
+  <details [open]="topic == 'company-find'">
+    <summary>找公司名稱</summary>
+    <ol>
+      <li>輸入想要的總筆劃和字數。筆劃不是吉時，會建議附近的吉數。各筆劃的意思請看<a [routerLink]="AppRoute.Company.Description">筆劃運勢說明</a>。</li>
+      <li>點一組筆劃組合，每個數字是一個字的筆劃。</li>
+      <li>依序點選每個字。從第二個字開始，只會列出與前一個字五行相生的字。</li>
+      <li>選完會顯示名稱、五行順序與每個字的意思。想重選請點上方的步驟。</li>
+    </ol>
+  </details>
+  <details [open]="topic == 'word'">
+    <summary>查字典與修改字典</summary>
+    <ol>
+      <li>輸入一個或多個字，按「查詢」。也可以只用筆劃或五行找字。</li>
+      <li>點欄位標題可以排序。</li>
+      <li>按「修改」可以更正內容。修改只在目前頁面有效，重新整理就會還原。</li>
+    </ol>
+    <p>要永久保留修改，需要管理網站的檔案：修改後按「下載字典」，取代專案的 src/assets/js/words.js，再重新建置。補充字請按「下載補充字典」，取代同資料夾的 words-extra.js。</p>
+  </details>
+
+  <h2>看懂結果</h2>
+  <details [open]="topic == 'terms'">
+    <summary>名詞說明</summary>
+    <dl>
+      <dt>康熙筆劃</dt>
+      <dd>筆劃依康熙字典計算，部首用原本的寫法，所以可能和平常書寫不同。例如「陳」是 16 劃，不是 11 劃。</dd>
+      <dt>五格</dt>
+      <dd>
+        由姓名筆劃相加得到的五個數字。以「陳怡君」（16、9、7 劃）為例：
+        <ul>
+          <li>天格 17：單姓的筆劃加 1，複姓為兩個字相加。</li>
+          <li>人格 25：姓的最後一個字加名的第一個字，影響最大。</li>
+          <li>地格 16：名的兩個字相加，單名則加 1。</li>
+          <li>外格 8：名的第二個字加 1。單名以 1 代替第二個字，複姓以姓的第一個字代替加上的 1。</li>
+          <li>總格 32：姓名全部筆劃相加。</li>
+        </ul>
+      </dd>
+      <dt>三才</dt>
+      <dd>天格、人格、地格的五行。個位數 1、2 為木，3、4 為火，5、6 為土，7、8 為金，9、0 為水。例如 17、25、16 就是「金土土」。</dd>
+      <dt>五行相生</dt>
+      <dd>木 → 火 → 土 → 金 → 水 → 木。公司名稱的字依這個順序排列較佳。</dd>
+      <dt>吉凶標籤</dt>
+      <dd>
+        <app-luck [luck]="'吉'"></app-luck>較好，<app-luck [luck]="'半吉'"></app-luck>好壞參半，<app-luck [luck]="'凶'"></app-luck>較不好。
+      </dd>
+      <dt>推定、虛線框</dt>
+      <dd>這個字的五行沒有足夠的資料佐證，是依部首、讀音或字形推算的，僅供參考。</dd>
+      <dt>字義待考、讀音不詳</dt>
+      <dd>現有資料查不到這個字的意思或讀音，多半是罕見的人名、地名用字。</dd>
+    </dl>
+  </details>
+
+  <h2>常見問題</h2>
+  <details>
+    <summary>字典找不到我輸入的字？</summary>
+    <p>請先確認沒有打到注音、英文或標點。罕用字在網頁開啟後才載入，剛開啟時請稍候再試。</p>
+  </details>
+  <details>
+    <summary>選字時找不到想要的字？</summary>
+    <p>選字清單依筆劃列出，可能是筆劃不同，或屬於罕用字。可以先到<a [routerLink]="AppRoute.Word.Word">字典</a>查它的筆劃，再勾選「顯示罕用字」。簡化字和極罕用的字不會出現在清單。</p>
+  </details>
+  <details>
+    <summary>結果準確嗎？</summary>
+    <p>姓名學的流派很多，算法和吉凶說法各有不同，結果僅供參考。事在人為，自己喜歡最重要。</p>
+  </details>
+</div>

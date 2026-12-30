@@ -10,6 +10,7 @@ import {
 import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { NotFoundComponent } from './error/not-found/not-found.component';
 import { IndexComponent } from './index/index.component';
+import { GuideComponent } from './guide/guide.component';
 import { AppRouteName } from 'ts/ng/router/app';
 import { Global } from 'ts/globle';
 import { MenuComponent } from 'app/menu/menu.component';
@@ -23,6 +24,7 @@ import { NameModule } from './name/name.module';
 const routes: Routes = [
   { path: '', redirectTo: AppRouteName.Index, pathMatch: 'full' },
   { path: AppRouteName.Index, component: IndexComponent },
+  { path: AppRouteName.Guide, component: GuideComponent },
   { path: AppRouteName.Company, children: CompanyModule.routes },
   { path: AppRouteName.Name, children: NameModule.routes },
   { path: AppRouteName.Word, children: WordModule.routes },
@@ -41,6 +43,7 @@ const routes: Routes = [
     , MenuComponent
     , MenuComponent
     , IndexComponent
+    , GuideComponent
   ],
   imports: [
     BrowserModule
@@ -65,7 +68,7 @@ export class AppModule {
     // 路由切換遮罩
     router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
-        Global.currentRouteName = Global.routeName[e.url] || '';
+        Global.currentRouteName = Global.routeName[e.urlAfterRedirects.split('?')[0]] || '';
       }
     });
     // 加載入動畫物件

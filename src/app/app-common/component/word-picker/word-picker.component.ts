@@ -20,9 +20,8 @@ interface Group {
 export class WordPickerComponent {
   private words: FiveTypeWords;
   private types = ['木', '火', '土', '金', '水'];
-  private showRare = false;
+  public showRare = false;
   public groups: Group[] = [];
-  public hasGuess = false;
 
   @Input()
   public selected: Word;
@@ -66,6 +65,5 @@ export class WordPickerComponent {
         , words: this.sort(this.showRare ? words : words.filter(w => !w.rare))
       };
     }).filter(g => g.words.length > 0);
-    this.hasGuess = this.groups.some(g => g.words.some(w => w.guess));
   }
 }

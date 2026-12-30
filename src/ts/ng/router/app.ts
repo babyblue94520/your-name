@@ -14,12 +14,17 @@ export enum AppRouteName {
     , Name = 'name'
     , Word = 'word'
     /**
+     * 操作指南
+     */
+    , Guide = 'guide'
+    /**
      * 頁面不存在
      */
     , NotFound = 'not-found'
 }
 export class AppRoute {
     public static Index = ['/index'];
+    public static Guide = ['/guide'];
     public static Company = {} as CompanyRoute;
     public static Name = {} as NameRoute;
     public static Word = {} as WordRoute;

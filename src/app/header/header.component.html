@@ -14,6 +14,7 @@
         <td align="right" nowrap="nowrap">
         </td>
         <td align="right" nowrap="nowrap" width="1%">
+          <a class="guide-link" *ngIf="guideTopic" [routerLink]="AppRoute.Guide" [queryParams]="{topic: guideTopic}">操作指南</a>
         </td>
       </tr>
       <tr></tr>

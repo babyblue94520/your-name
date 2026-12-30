@@ -4,7 +4,7 @@
       <input type="text" id="start-name" name="startName" autocomplete="off" required [(ngModel)]="startName"
         (ngModelChange)="delayFindFortunes()" [attr.aria-invalid]="!!error">
       <label for="start-name">姓</label>
-      <div class="message" *ngIf="!error">一或兩個字，輸入後會自動列出適合的配置</div>
+      <div class="message" *ngIf="!error">請改成您要的姓，一或兩個字，下方會自動更新</div>
       <div class="error-message" role="alert" *ngIf="error">{{error}}</div>
     </div>
   </section>
@@ -15,23 +15,31 @@
         <small>1 三才</small>
         <strong>{{current ? current.fortune.type : '選擇'}}</strong>
       </button>
-      <button type="button" class="step" [class.active]="step == Step.First" [disabled]="!current" (click)="goTo(Step.First)">
+      <button type="button" class="step" [class.active]="step == Step.First" [disabled]="!current"
+        [title]="current ? '' : '請先選擇三才配置'" (click)="goTo(Step.First)">
         <small>2 第一個字</small>
         <strong>{{firstWord ? firstWord.word : '－'}}</strong>
       </button>
-      <button type="button" class="step" [class.active]="step == Step.Second" [disabled]="!firstWord" (click)="goTo(Step.Second)">
+      <button type="button" class="step" [class.active]="step == Step.Second" [disabled]="!firstWord"
+        [title]="firstWord ? '' : '請先選擇第一個字'" (click)="goTo(Step.Second)">
         <small>3 第二個字</small>
         <strong>{{secondWord ? secondWord.word : '－'}}</strong>
       </button>
-      <button type="button" class="step" [class.active]="step == Step.Done" [disabled]="!result" (click)="goTo(Step.Done)">
+      <button type="button" class="step" [class.active]="step == Step.Done" [disabled]="!result"
+        [title]="result ? '' : '請先選擇第二個字'" (click)="goTo(Step.Done)">
         <small>4 結果</small>
         <strong>{{result ? startName + firstWord.word + secondWord.word : '－'}}</strong>
       </button>
     </nav>
 
     <section class="panel-card" *ngIf="step == Step.Three">
-      <h2>選擇三才配置</h2>
-      <p class="hint">三才由天、人、地三格的五行組成，決定名字可用的筆劃。</p>
+      <h2>第 1 步：選擇三才配置</h2>
+      <p class="hint">
+        三才會決定名字可用的筆劃，點一個就會進到下一步。
+        <ng-container *ngIf="!showAll">這裡只列出「吉」的配置，不確定時任選一個即可。</ng-container>
+        <ng-container *ngIf="showAll">灰色的配置沒有吉祥的筆劃可以搭配，不能選。</ng-container>
+        <a [routerLink]="['/guide']" [queryParams]="{topic: 'terms'}">三才是什麼？</a>
+      </p>
       <label class="check"><input type="checkbox" name="showAll" [(ngModel)]="showAll">顯示全部（含平、凶）</label>
       <div>
         <button type="button" class="choice" *ngFor="let option of visibleOptions" [class.active]="current == option"
@@ -44,7 +52,8 @@
     </section>
 
     <section class="panel-card" *ngIf="step == Step.First">
-      <h2>選擇第一個字</h2>
+      <h2>第 2 步：選擇第一個字</h2>
+      <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
       <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
       <div class="num-group" *ngFor="let group of firstGroups;trackBy:trackGroup">
         <h3>{{group.num}} 劃</h3>
@@ -54,7 +63,8 @@
     </section>
 
     <section class="panel-card" *ngIf="step == Step.Second">
-      <h2>選擇第二個字：{{startName}}{{firstWord.word}}＿</h2>
+      <h2>第 3 步：選擇第二個字，{{startName}}{{firstWord.word}}＿</h2>
+      <p class="hint">再點一個字就會顯示完整運勢。這裡的筆劃已避開地格、外格、總格為凶的組合。虛線框的字，五行為推定，僅供參考。</p>
       <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
       <div class="num-group" *ngFor="let group of secondGroups;trackBy:trackGroup">
         <h3>{{group.num}} 劃</h3>

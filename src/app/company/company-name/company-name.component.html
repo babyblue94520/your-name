@@ -4,18 +4,20 @@
       <div class="cui-field">
         <input type="text" id="company-name" name="name1" [(ngModel)]="form.name1" required [attr.aria-invalid]="!!error1">
         <label for="company-name">公司名稱（主運）</label>
-        <div class="message" *ngIf="!error1">例如：鴻海</div>
+        <div class="message" *ngIf="!error1">公司自己的名字，例如：鴻海</div>
         <div class="error-message" role="alert" *ngIf="error1">{{error1}}</div>
       </div>
       <div class="cui-field">
         <input type="text" id="company-type" name="name2" [(ngModel)]="form.name2" required [attr.aria-invalid]="!!error2">
         <label for="company-type">公司行號（從運）</label>
-        <div class="message" *ngIf="!error2">例如：股份有限公司</div>
+        <div class="message" *ngIf="!error2">名稱後面的部分，例如：股份有限公司</div>
         <div class="error-message" role="alert" *ngIf="error2">{{error2}}</div>
       </div>
       <button type="submit" class="cui-button">看運勢</button>
     </div>
   </form>
+
+  <p class="hint" *ngIf="results.length == 0">按「看運勢」會列出主運（公司名稱）與總運勢（公司全名），主運的比重較大。</p>
 
   <section class="panel-card" *ngFor="let result of results">
     <h2>{{result.title}}：{{result.fortune.name}}<app-luck [luck]="result.fortune.luck"></app-luck></h2>

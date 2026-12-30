@@ -1,0 +1,34 @@
+details {
+  // 避免捲動後被固定的標頭蓋住
+  scroll-margin-top: 44px;
+}
+
+summary {
+  font-weight: bold;
+}
+
+ol,
+ul {
+  margin: 0;
+  padding: 0 0 .8em 1.6em;
+}
+
+ol {
+  list-style: decimal;
+}
+
+ul {
+  list-style: disc;
+}
+
+li {
+  margin-bottom: .3em;
+}
+
+dt {
+  font-weight: bold;
+}
+
+dd {
+  margin: 0 0 .8em 0;
+}

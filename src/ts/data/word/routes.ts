@@ -13,6 +13,15 @@ export const MenuRoutes: AuthRoute[] = [
         type: 1
     },
     {
+        id: 9,
+        className: 'flaticon-what',
+        name: '操作指南',
+        sort: 1.5,
+        parentId: 0,
+        path: AppRoute.Guide,
+        type: 1
+    },
+    {
         id: 2,
         className: 'flaticon-factory',
         name: '公司',

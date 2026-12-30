@@ -21,6 +21,20 @@ import { NavigationEnd, Router } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HeaderComponent extends BasicComponent implements AfterViewInit {
+  /** 各頁面對應的操作指南主題 */
+  private static readonly guideTopics = {
+    '/name/fortune': 'name-fortune'
+    , '/name/find': 'name-find'
+    , '/name/three': 'terms'
+    , '/name/num': 'terms'
+    , '/company/name': 'company-name'
+    , '/company/find': 'company-find'
+    , '/company/description': 'company-find'
+    , '/company/rule': 'company-find'
+    , '/word/word': 'word'
+  };
+  /** 目前頁面的操作指南主題，沒有對應主題則不顯示按鈕 */
+  public guideTopic: string;
 
   private headerElement: HTMLElement;
   private headerSpaceElement: HTMLElement;
@@ -38,6 +52,7 @@ export class HeaderComponent extends BasicComponent implements AfterViewInit {
     // 路由切換
     router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
+        this.guideTopic = HeaderComponent.guideTopics[e.urlAfterRedirects.split('?')[0]];
         this.cdf.markForCheck();
       }
     });

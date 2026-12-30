@@ -5,7 +5,7 @@
         <input type="number" id="total" name="total" min="1" max="100" inputmode="numeric" required [(ngModel)]="form.total"
           (ngModelChange)="delayFindNumGroup()" [attr.aria-invalid]="!!error">
         <label for="total">公司名稱總筆劃</label>
-        <div class="message" *ngIf="!error">不含「有限公司」之類的筆劃</div>
+        <div class="message" *ngIf="!error">只算公司自己的名字，不含「有限公司」等字</div>
         <div class="error-message" role="alert" *ngIf="error">{{error}}</div>
       </div>
       <div class="cui-field">
@@ -13,11 +13,15 @@
           <option *ngFor="let count of counts" [ngValue]="count">{{count}} 個字</option>
         </select>
         <label for="count">公司名稱字數</label>
-        <div class="message">不含「有限公司」之類的字數</div>
+        <div class="message">不含「有限公司」等字</div>
       </div>
     </div>
     <p *ngIf="fortune">
       {{form.total}} 劃：<strong>{{fortune.name}}</strong><app-luck [luck]="fortune.luck"></app-luck>　{{fortune.content}}
+    </p>
+    <p class="suggest" *ngIf="luckNums.length > 0">
+      這個筆劃不是吉，可以改用附近的吉數：
+      <button type="button" class="choice" *ngFor="let num of luckNums" (click)="changeTotal(num)">{{num}} 劃</button>
     </p>
   </section>
 
@@ -29,7 +33,7 @@
       </button>
       <ng-container *ngIf="currentGroup">
         <button type="button" class="step" *ngFor="let num of currentGroup;let i = index" [class.active]="step == i"
-          [disabled]="i > name.length" (click)="goTo(i)">
+          [disabled]="i > name.length" [title]="i > name.length ? '請先選擇前面的字' : ''" (click)="goTo(i)">
           <small>{{i + 2}} 第 {{i + 1}} 個字</small>
           <strong>{{name[i] ? name[i].word : '－'}}</strong>
         </button>
@@ -37,15 +41,16 @@
     </nav>
 
     <section class="panel-card" *ngIf="step == -1">
-      <h2>選擇筆劃組合</h2>
-      <p class="hint">筆劃由小到大排列，根基較穩。</p>
+      <h2>第 1 步：選擇筆劃組合</h2>
+      <p class="hint">每個數字是一個字的筆劃，點一組就會進到下一步。筆劃由小到大排列，根基較穩。</p>
       <button type="button" class="choice" *ngFor="let group of numGroups" [class.active]="currentGroup == group"
         (click)="selectGroup(group)">{{group.join('＋')}}</button>
       <p class="hint" *ngIf="numGroups.length == 0">沒有可用的組合，請調整總筆劃或字數。</p>
     </section>
 
     <section class="panel-card" *ngIf="step >= 0 && !done">
-      <h2>選擇第 {{step + 1}} 個字（{{currentGroup[step]}} 劃）</h2>
+      <h2>第 {{step + 2}} 步：選擇第 {{step + 1}} 個字（{{currentGroup[step]}} 劃）</h2>
+      <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
       <p class="hint" *ngIf="step > 0">依五行相生，前一個字屬{{name[step - 1].type}}，這個字選屬{{types[0]}}的字。</p>
       <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
       <app-word-picker [words]="words" [types]="types" [rare]="showRare" [prefix]="prefix" [selected]="name[step]"

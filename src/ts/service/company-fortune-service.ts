@@ -1,6 +1,7 @@
 import { CompanyFortune } from 'ts/data/entity/entity';
 import { CompanyFortunes } from 'ts/data/word/company-fortunes';
 import { Word, WordHome } from 'ts/constant/word';
+import { LuckUtil } from 'ts/util/luck-util';
 
 export class CompanyFortuneService {
 	// 相生
@@ -17,6 +18,22 @@ export class CompanyFortuneService {
 	 */
 	public static getFortuneByNum(num): CompanyFortune {
 		return CompanyFortunes[(num - 1) % 80];
+	}
+
+	/**
+	 * 筆劃不是吉時，往前、往後各找一個最接近的吉數。本身就是吉則回傳空陣列
+	 * @param total 筆劃
+	 * @param max 筆劃上限
+	 */
+	public static getNearLuckNums(total: number, max: number): number[] {
+		let isLuck = (num: number) => LuckUtil.level(CompanyFortuneService.getFortuneByNum(num).luck) == 'good';
+		if (isLuck(total)) {
+			return [];
+		}
+		let prev = total - 1, next = total + 1;
+		while (prev >= 1 && !isLuck(prev)) { prev--; }
+		while (next <= max && !isLuck(next)) { next++; }
+		return [prev, next].filter(num => num >= 1 && num <= max);
 	}
 
 	/**

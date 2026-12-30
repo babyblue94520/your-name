@@ -1,4 +1,6 @@
 $brand: #d81648;
+// 固定在頂端的標頭高度
+$header-height: 36px;
 
 .page {
   max-width: 60em;
@@ -115,14 +117,14 @@ $brand: #d81648;
 
 .steps {
   position: sticky;
-  top: 0;
+  top: $header-height;
   z-index: 1;
   display: flex;
   margin-bottom: 1em;
   border: 1px solid #e3e6ea;
   border-radius: 6px;
   background-color: #fff;
-  scroll-margin-top: 0;
+  scroll-margin-top: $header-height;
   overflow-x: auto;
 
   .step {
