@@ -16,7 +16,7 @@
   text-align: center;
   color: #fff;
   border-radius: 50%;
-  background-color: #4696f3;
+  background-color: $primary-color1;
   cursor: pointer;
   @include box-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
 }

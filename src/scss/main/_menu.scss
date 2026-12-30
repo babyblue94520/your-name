@@ -13,7 +13,7 @@
   border-right: 1px solid #ddd;
   opacity: 0;
   overflow-y: auto;
-  background-color: #FF2257;
+  background-color: #fff;
   pointer-events: none;
   @include transition(all .3s ease-in-out);
 
@@ -26,13 +26,15 @@
     display: inline-block;
     width: 100%;
 
+    // 與標頭同高
     .info {
       width: 100%;
-      font-size: 200%;
+      margin-bottom: .4em;
+      font-size: 150%;
+      line-height: 36px;
       letter-spacing: 5px;
       text-align: center;
-      // text-shadow: 1px 1px 5px #34383a;
-      background-color: #FF2257;
+      background-color: $brand;
       color: #fff;
       cursor: pointer;
     }

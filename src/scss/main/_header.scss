@@ -12,12 +12,17 @@
   z-index: 2;
   width: 100%;
   text-align: center;
-  background-color: #FF2257;
+  background-color: $brand;
   color: #fff;
   opacity: 1;
   @include box-shadow(0 1px 6px rgba(0, 0, 0, 0.12), 0 1px 4px rgba(0, 0, 0, 0.24));
   @include transform(translateY(0));
   @include transitions(padding-left .3s ease-in-out, transform .3s ease-in-out);
+
+  // 紅底上的藍色外框看不清楚
+  :focus-visible {
+    outline-color: #fff;
+  }
 
   .logo {
     position: absolute;

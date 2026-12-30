@@ -19,43 +19,33 @@
     }
 
     .text {
-      position: relative; // width: 100%;
       display: block;
-      line-height: 2em;
-      color: #fff;
+      margin-right: .6em;
+      padding: 0 .5em;
+      border-radius: 6px;
+      line-height: 2.2em;
+      color: #262d38;
+      text-decoration: none;
       cursor: pointer;
-      @include transition(color .3s ease-in-out);
-
-      &:hover {
-        // color: $primary-color1;
-
-        a {
-          // color: $primary-color1;
-        }
-
-        &:after {
-          opacity: .5;
-          width: 100%;
-        }
-      }
 
       &:before {
         padding-right: 5px;
+        color: #6b7480;
       }
 
-      &:after {
-        content: '';
-        position: absolute;
-        right: 0;
-        bottom: 0;
-        z-index: -1;
-        display: block;
-        width: 0%;
-        height: 100%;
-        background: #E1F5FE;
-        opacity: 0;
-        pointer-events: none;
-        @include transitions(width .3s ease-in-out, opacity .3s ease-in-out);
+      &:hover {
+        background-color: #f1f3f5;
+      }
+
+      // 目前頁面
+      &.active {
+        background-color: #fdebf0;
+        color: #b3123c;
+        font-weight: bold;
+
+        &:before {
+          color: inherit;
+        }
       }
     }
 

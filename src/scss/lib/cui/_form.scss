@@ -95,7 +95,7 @@
   }
 
   &.not-empty {
-    border-bottom-color: #2196F3;
+    border-bottom-color: $primary-color1;
 
     input,
     textarea,
@@ -133,7 +133,7 @@
     border-bottom: 1px solid #aaa;
 
     &:focus {
-      border-bottom-color: #2196F3;
+      border-bottom-color: $primary-color1;
 
       &~label {
         color: $primary-color1;
@@ -141,7 +141,7 @@
     }
 
     &:hover {
-      border-bottom-color: #2196F3;
+      border-bottom-color: $primary-color1;
 
       &~label {
         color: $primary-color1;
