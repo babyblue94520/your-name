@@ -12,6 +12,7 @@ import { NotFoundComponent } from './error/not-found/not-found.component';
 import { IndexComponent } from './index/index.component';
 import { GuideComponent } from './guide/guide.component';
 import { BirthComponent } from './birth/birth.component';
+import { SourceComponent } from './source/source.component';
 import { AppRouteName } from 'ts/ng/router/app';
 import { Global } from 'ts/globle';
 import { MenuComponent } from 'app/menu/menu.component';
@@ -27,6 +28,7 @@ const routes: Routes = [
   { path: AppRouteName.Index, component: IndexComponent },
   { path: AppRouteName.Guide, component: GuideComponent },
   { path: AppRouteName.Birth, component: BirthComponent },
+  { path: AppRouteName.Source, component: SourceComponent },
   { path: AppRouteName.Company, children: CompanyModule.routes },
   { path: AppRouteName.Name, children: NameModule.routes },
   { path: AppRouteName.Word, children: WordModule.routes },
@@ -47,6 +49,7 @@ const routes: Routes = [
     , IndexComponent
     , GuideComponent
     , BirthComponent
+    , SourceComponent
   ],
   imports: [
     BrowserModule

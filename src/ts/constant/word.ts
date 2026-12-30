@@ -6,6 +6,10 @@ export interface Word {
     sound: string;
     /** 字義，未收錄為空字串 */
     content: string;
+    /** 字義是教育部《重編國語辭典修訂本》的原文，授權規定不能修改 */
+    moe?: boolean;
+    /** 本站的補充說明，不屬於教育部的內容 */
+    note?: string;
     /** 五行，未收錄為空字串 */
     type: string;
     /** 五行依部首、聲母或部件推定，沒有其他資料佐證 */
@@ -15,6 +19,13 @@ export interface Word {
     /** 罕用字 */
     rare?: boolean;
 }
+
+/** 字義使用的教育部辭典，版本編號需要和字典檔的內容一致 */
+export const MoeSource = {
+    name: '教育部《重編國語辭典修訂本》'
+    , version: '2015_20260929'
+    , url: 'http://dict.revised.moe.edu.tw/'
+};
 
 export interface IWordMap {
     [key: string]: Word;

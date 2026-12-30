@@ -63,7 +63,7 @@ export class WordService {
 			return (!num || w.num == num)
 				&& (!type || w.type == type)
 				&& (!filter || filter(w))
-				&& (!content || w.content.indexOf(content) != -1);
+				&& (!content || w.content.indexOf(content) != -1 || (w.note || '').indexOf(content) != -1);
 		});
 		callback({ success: true, data: SortUtil.sort(sort, data) });
 	}
@@ -146,7 +146,13 @@ export class WordService {
 				delete old.guess;
 			}
 			old.sound = sound;
-			old.content = formData.content;
+			if (!old.moe) {
+				old.content = formData.content;
+			} else if ((formData.note || '').trim()) {
+				old.note = formData.note.trim();
+			} else {
+				delete old.note;
+			}
 			old.num = num;
 		});
 		callback({ success: true });

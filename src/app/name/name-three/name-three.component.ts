@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NameFortune } from 'ts/data/entity/entity';
-import { NameFortuneService } from 'ts/service/name-fortune-service';
+import { NameFortuneBasicsMap, NameFortuneService, NameFortuneSuccessMap } from 'ts/service/name-fortune-service';
 
 @Component({
   standalone: false,
@@ -12,6 +12,8 @@ import { NameFortuneService } from 'ts/service/name-fortune-service';
 export class NameThreeComponent {
   public types = ['木', '火', '土', '金', '水'];
   public current = '木';
+  public successMap = NameFortuneSuccessMap;
+  public basicMap = NameFortuneBasicsMap;
   public fortunes: NameFortune[];
 
   constructor() {

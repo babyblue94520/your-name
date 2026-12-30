@@ -31,7 +31,7 @@ export interface NameResult {
     success: NameFortuneOther;
     /** 社交運 */
     sociality: NameFortuneOther;
-    /** 凶患數病原 */
+    /** 健康提醒 */
     sick: NameFortuneSick;
 }
 
@@ -224,92 +224,4 @@ export class NameFortuneService {
             , fortune: NameFortuneService.getNumFortune(total)
         };
     }
-}
-
-// http://www.360doc.com/content/11/0611/12/5873852_126193502.shtml
-function parse() {
-    let array = [];
-    document.querySelectorAll('tr').forEach(t => {
-        let tds = t.querySelectorAll('td');
-        if (tds.length == 2) {
-            let ps = tds.item(0).querySelectorAll('p');
-            if (ps.length == 3) {
-                let content = tds.item(1).querySelectorAll('p').item(0).innerText;
-                let luck;
-                let start = content.indexOf('【');
-                if (start == -1) {
-                    luck = tds.item(1).querySelectorAll('p').item(1).innerText;
-                } else {
-                    let end = content.indexOf('】');
-                    luck = content.substring(start, end);
-                    content = content.substring(0, start);
-                }
-                luck = luck.replace(/【|】/g, '');
-                array.push({
-                    num: replace(ps.item(0).innerText)
-                    , type: ps.item(1).innerText
-                    , content: replace(content)
-                    , luck: replace(luck)
-                });
-                array.push({
-                    num: replace(ps.item(2).innerText)
-                    , type: ps.item(1).innerText
-                    , content: replace(content)
-                    , luck: replace(luck)
-                });
-            }
-        }
-
-        function replace(value) {
-            return value.replace(/０|１|２|３|４|５|６|７|８|９|＋|－/g, function (arg1) {
-                let num = {
-                    '０': '0'
-                    , '１': '1'
-                    , '２': '2'
-                    , '３': '3'
-                    , '４': '4'
-                    , '５': '5'
-                    , '６': '6'
-                    , '７': '7'
-                    , '８': '8'
-                    , '９': '9'
-                    , '＋': '+'
-                    , '－': '-'
-                };
-                return num[arg1];
-            });
-        }
-    });
-
-    console.log(array);
-}
-
-// https://kknews.cc/zh-tw/astrology/2elm6r.html
-function parse2() {
-    let array = [];
-    document.querySelectorAll('div p').forEach(p => {
-        let text = p.innerHTML;
-        if (/第\d+數暗示意義為/.test(text)) {
-            array.push({
-                num: Number(text.replace(/(第)(\d+)(數暗示意義為).+/, '$2'))
-                , content: text.replace(/.+）(.+)。.+$/, '$1')
-                , luck: text.replace(/.+（(.+)）$/, '$1')
-            });
-        }
-    });
-    console.log(array);
-}
-// https://m.golla.tw/xm/zs/16696_8.html
-function pars3() {
-    let ps = document.querySelectorAll('.maincontent p');
-    let array = [];
-    for (let i = 0; i < ps.length; i++) {
-        let title = ps.item(i++).innerHTML;
-        array.push({
-            num: title.replace(/(\d+).+/, '$1')
-            , luck: title.replace(/.+（(.+)）$/, '$1')
-            , content: ps.item(i++).innerHTML + '\n' + ps.item(i++).innerHTML + '\n' + ps.item(i++).innerHTML + '\n' + ps.item(i++).innerHTML
-        });
-    }
-
 }

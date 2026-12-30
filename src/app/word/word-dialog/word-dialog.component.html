@@ -19,8 +19,12 @@
     五行已查證，不再標示為推定
   </label>
   <div class="cui-field">
-    <textarea id="edit-content" [(ngModel)]="form.content" rows="10"></textarea>
-    <label for="edit-content">字義</label>
+    <textarea id="edit-content" [(ngModel)]="form.content" [readonly]="form.moe" [rows]="form.moe ? 6 : 10"></textarea>
+    <label for="edit-content">字義{{form.moe ? '（教育部原文，不能修改）' : ''}}</label>
+  </div>
+  <div class="cui-field" *ngIf="form.moe">
+    <textarea id="edit-note" [(ngModel)]="form.note" rows="3"></textarea>
+    <label for="edit-note">本站補充</label>
   </div>
   <p class="error" role="alert" *ngIf="error">{{error}}</p>
   <div class="cui-button-row right">

@@ -53,8 +53,9 @@
     <p class="long-text">{{result.sociality.content}}</p>
   </details>
   <details *ngIf="result.sick">
-    <summary>凶患數病原</summary>
+    <summary>健康提醒</summary>
     <p class="long-text">{{result.sick.content}}</p>
+    <p class="hint">這是傳統五行的保養說法，不是醫療建議。身體不舒服請看醫師。</p>
   </details>
   <details *ngFor="let grid of result.grids">
     <summary>{{grid.name}} {{grid.total}} 劃<app-luck [luck]="grid.fortune.luck"></app-luck></summary>

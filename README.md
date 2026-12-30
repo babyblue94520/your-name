@@ -71,7 +71,17 @@
 
     簡化字的筆劃與五行依繁體字計算。查不到字義的字標示「字義待考」，並寫出讀音或出處。
 
+    大部分字義是教育部《重編國語辭典修訂本》的原文，字典檔裡標記為 `moe`，授權規定不能修改。本站的補充另外放在 `note`。更新辭典版本時，請一併更新 `src/ts/constant/word.ts` 的 `MoeSource`。
+
     補充字的資料來源：Unicode Unihan、[《康熙字典》全文](https://github.com/7468696e6b/kangxiDictText)、[全字庫](https://www.cns11643.gov.tw/)（讀音）、[cjkvi-variants](https://github.com/cjkvi/cjkvi-variants)（異體字）、[yi-bai/ids](https://github.com/yi-bai/ids)（字形）、[Wiktionary](https://kaikki.org/)（喃字、壯字等，CC BY-SA，釋義另行撰寫）、[HDIC](https://github.com/shikeda/HDIC)（《玉篇》，CC BY-SA 4.0）、[qieyun-data](https://github.com/nk2028/qieyun-data)（《廣韻》）。
+
+#### 資料來源與授權
+
+網站的「資料來源與授權」頁列出完整來源，請勿移除。
+
+- 字義：中華民國教育部（Ministry of Education, R.O.C.）。《重編國語辭典修訂本》（版本編號：2015_20260929）網址：http://dict.revised.moe.edu.tw/ 。採用[創用 CC－姓名標示－禁止改作 臺灣 3.0 版授權條款](https://creativecommons.org/licenses/by-nd/3.0/tw/legalcode)，附[公眾授權使用說明](src/assets/doc/moe-reviseddict-license.pdf)。
+- 筆劃、五行、注音與「本站補充」為本站整理，不是教育部的內容。
+- 運勢說明由本站以 AI 協助撰寫，吉凶等級為民間流傳的說法。
 
 #### 架構：
 

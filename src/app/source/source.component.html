@@ -1,0 +1,34 @@
+<div class="page">
+  <h2>教育部《重編國語辭典修訂本》</h2>
+  <p>字典裡標示「字義出處：{{MoeSource.name}}」的字義，都是這部辭典的原文：</p>
+  <p class="panel-card">中華民國教育部（Ministry of Education, R.O.C.）。《重編國語辭典修訂本》（版本編號：{{MoeSource.version}}）網址：<a [href]="MoeSource.url" target="_blank" rel="noopener">{{MoeSource.url}}</a></p>
+  <p>採用<a href="https://creativecommons.org/licenses/by-nd/3.0/tw/legalcode" target="_blank" rel="noopener">創用 CC－姓名標示－禁止改作 臺灣 3.0 版授權條款</a>，請見<a href="assets/doc/moe-reviseddict-license.pdf" target="_blank">教育部的公眾授權使用說明（PDF）</a>。</p>
+  <ul>
+    <li>同一個字有多個讀音時，依讀音分段列出各條目的釋義。</li>
+    <li>原文以圖片表示的字，能確定的改用對應的漢字，其餘標示為〔缺字〕。</li>
+    <li>筆劃（康熙字典）、五行、注音和「本站補充」是本站整理的資料，不是這部辭典的內容，也不代表教育部的意見。</li>
+  </ul>
+
+  <h2>其他字典資料</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>來源</th>
+        <th>用途</th>
+        <th>授權</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let source of sources">
+        <td><a [href]="source.url" target="_blank" rel="noopener">{{source.name}}</a></td>
+        <td>{{source.use}}</td>
+        <td>{{source.license}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>沒有標示出處的字義與「本站補充」，由上列資料整理，或由 AI 協助撰寫。</p>
+
+  <h2>運勢說明</h2>
+  <p>筆劃與三才的吉凶是民間流傳的姓名學說法。說明文字由本站以 AI 協助撰寫，僅供參考。</p>
+  <p>稱骨的重量與歌訣為傳統版本，白話大意由 AI 撰寫。</p>
+</div>

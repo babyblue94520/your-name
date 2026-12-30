@@ -22,6 +22,10 @@ export enum AppRouteName {
      */
     , Guide = 'guide'
     /**
+     * 資料來源與授權
+     */
+    , Source = 'source'
+    /**
      * 頁面不存在
      */
     , NotFound = 'not-found'
@@ -29,6 +33,7 @@ export enum AppRouteName {
 export class AppRoute {
     public static Index = ['/index'];
     public static Guide = ['/guide'];
+    public static Source = ['/source'];
     public static Birth = ['/birth'];
     public static Company = {} as CompanyRoute;
     public static Name = {} as NameRoute;

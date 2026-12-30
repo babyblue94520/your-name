@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { Word } from 'ts/constant/word';
+import { MoeSource, Word } from 'ts/constant/word';
 
 /**
  * 單字資訊，字義過長時先收合
@@ -13,6 +13,7 @@ import { Word } from 'ts/constant/word';
 })
 export class WordCardComponent {
   private static readonly foldLength = 60;
+  public MoeSource = MoeSource;
   public word: Word;
   public foldable = false;
   public opened = false;

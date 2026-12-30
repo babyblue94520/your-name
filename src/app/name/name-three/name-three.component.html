@@ -7,12 +7,14 @@
   </section>
 
   <div [appResults]="current">
-    <p>姓名學最重要者乃不離天、地、人三格，三格配置又稱為三才配置，命名時不可偏為陽數或陰數之一方。</p>
+    <p>三才是天格、人格、地格的五行組合。相鄰的五行相生或相同通常較好，相剋較差。</p>
     <p class="hint">先在上方選天格五行，再點選項目展開說明。天格由姓決定：單姓為姓的筆劃加 1，複姓為兩個字的筆劃相加。</p>
     <details *ngFor="let fortune of fortunes">
       <summary><strong>{{fortune.type}}</strong><app-luck [luck]="fortune.luck"></app-luck><span class="title">{{fortune.title}}</span></summary>
       <p class="long-text">{{fortune.title}}</p>
       <p class="long-text">{{fortune.content}}</p>
+      <p class="long-text">工作與長輩（成功運）：<br>{{successMap[fortune.type.slice(0, 2)].content}}</p>
+      <p class="long-text">家庭與基礎（基礎運）：<br>{{basicMap[fortune.type.slice(1)].content}}</p>
     </details>
   </div>
 </div>

@@ -35,9 +35,21 @@ describe('WordService', () => {
   it('依字義與範圍找字', () => {
     let data = search({ content: '水流' });
     expect(data.length).toBeGreaterThan(0);
-    expect(data.every(w => w.content.includes('水流'))).toBe(true);
+    expect(data.every(w => (w.content + w.note).includes('水流'))).toBe(true);
     expect(search({ filter: 'rare' }).every(w => w.rare)).toBe(true);
     expect(search({ filter: 'guess' }).every(w => w.guess)).toBe(true);
+  });
+
+  it('教育部的字義不能修改，只能改本站補充', () => {
+    let word = WordHome.wordMap['明'];
+    let content = word.content;
+    expect(word.moe).toBe(true);
+    modify('明', { content: '測試', note: ' 補充 ' });
+    expect(word.content).toBe(content);
+    expect(word.note).toBe('補充');
+    expect(search({ word: '明', content: '補充' }).length).toBe(1);
+    modify('明', { note: '' });
+    expect(WordChanges.list).toEqual([]);
   });
 
   it('改回原本的內容後，不算修改', () => {
@@ -55,7 +67,7 @@ describe('WordService', () => {
     let guess = search({ filter: 'guess' })[0].word;
     let [a, b, c] = WordHome.words.slice(5, 8).map(w => w.word);
     modify(guess, { guess: false });
-    modify(b, { content: '測試' });
+    modify(b, { num: 99, note: '測試' });
     [a, b, c].forEach(remove);
     expect(WordHome.wordMap[b]).toBeUndefined();
     [b, c, a, guess].forEach(w => WordChanges.restore(WordChanges.list.find(x => x.origin.word == w)));
@@ -70,7 +82,7 @@ describe('WordService', () => {
   });
 
   it('下載後不再提醒，之後還原則需要重新下載', () => {
-    modify('明', { content: '測試' });
+    modify('明', { num: 99 });
     WordChanges.markDownloaded(false);
     expect(WordChanges.isUnsaved(false)).toBe(false);
     WordChanges.restore(WordChanges.list[0]);

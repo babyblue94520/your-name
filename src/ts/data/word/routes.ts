@@ -137,5 +137,14 @@ export const MenuRoutes: AuthRoute[] = [
         parentId: 30,
         path: AppRoute.Name.Rule,
         type: 1
+    },
+    {
+        id: 11,
+        className: 'flaticon-file',
+        name: '資料來源與授權',
+        sort: 99,
+        parentId: 0,
+        path: AppRoute.Source,
+        type: 1
     }
 ];
