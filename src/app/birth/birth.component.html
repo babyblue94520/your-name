@@ -1,0 +1,54 @@
+<div class="page">
+  <section class="panel-card">
+    <app-birth-form (calculated)="result = $event"></app-birth-form>
+  </section>
+
+  <ng-container *ngIf="result">
+    <section class="panel-card">
+      <h2>八字</h2>
+      <p>農曆 {{result.lunarText}}</p>
+      <div class="pillars">
+        <div class="pillar" *ngFor="let pillar of result.pillars">
+          <div class="hint">{{pillar.name}}</div>
+          <div class="character">{{pillar.stem}}</div>
+          <span class="type-tag" [attr.data-type]="pillar.stemType">{{pillar.stemType}}</span>
+          <div class="character">{{pillar.branch}}</div>
+          <span class="type-tag" [attr.data-type]="pillar.branchType">{{pillar.branchType}}</span>
+        </div>
+      </div>
+      <p class="hint" *ngIf="result.pillars.length < 4">沒有出生時間，所以少了時柱，五行只統計六個字。</p>
+      <p class="hint" *ngFor="let note of result.notes">{{note}}</p>
+    </section>
+
+    <section class="panel-card">
+      <h2>五行</h2>
+      <ul class="counts">
+        <li *ngFor="let item of result.counts" [class.none]="item.count == 0">
+          <span class="type-tag" [attr.data-type]="item.type">{{item.type}}</span> <strong>{{item.count}}</strong> 個
+        </li>
+      </ul>
+      <p>
+        <ng-container *ngIf="result.missing.length > 0">八字缺<strong>{{result.missing.join('、')}}</strong>。</ng-container>
+        <ng-container *ngIf="result.missing.length == 0">五行都有，沒有缺少。</ng-container>
+        日柱的天干「{{result.pillars[2].stem}}」代表自己，屬{{result.pillars[2].stemType}}。
+      </p>
+      <p class="hint">
+        想用名字補五行，可以到<a [routerLink]="AppRoute.Name.Find">找名字</a>，會自動帶入這個八字缺的五行。不過各派對該補哪個五行看法不同，不一定是缺什麼就補什麼。
+        <a [routerLink]="AppRoute.Guide" [queryParams]="{topic: 'birth'}">八字怎麼算？</a>
+      </p>
+    </section>
+
+    <section class="panel-card">
+      <h2>骨重<ng-container *ngIf="result.bone">：{{formatWeight(result.bone.total)}}</ng-container></h2>
+      <ng-container *ngIf="result.bone">
+        <ul class="counts">
+          <li *ngFor="let item of result.bone.items">{{item.value}} <strong>{{formatWeight(item.weight)}}</strong></li>
+        </ul>
+        <p>{{result.bone.fortune.content}}</p>
+        <p class="poem">{{result.bone.fortune.poem}}</p>
+        <p class="hint">這是古人流傳的歌訣，用詞較重，當作參考就好。</p>
+      </ng-container>
+      <p class="hint" *ngIf="!result.bone">骨重需要出生時間才能計算。</p>
+    </section>
+  </ng-container>
+</div>

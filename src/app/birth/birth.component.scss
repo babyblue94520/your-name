@@ -1,0 +1,47 @@
+.pillars {
+  display: flex;
+  margin: .6em -.25em;
+}
+
+.pillar {
+  flex: 1 1 0;
+  max-width: 8em;
+  margin: 0 .25em;
+  padding: .6em .2em;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.character {
+  font-size: 180%;
+  line-height: 1.4;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: .4em 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0 1.2em .3em 0;
+    white-space: nowrap;
+  }
+
+  .type-tag {
+    margin-right: .3em;
+  }
+
+  .none {
+    color: #b3123c;
+  }
+}
+
+.poem {
+  margin: .4em 0;
+  padding: .6em .8em;
+  border-left: 4px solid #e3e6ea;
+  color: #4d5560;
+}

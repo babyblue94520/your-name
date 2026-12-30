@@ -76,6 +76,15 @@ export const MenuRoutes: AuthRoute[] = [
         type: 1
     },
     {
+        id: 10,
+        className: 'flaticon-date',
+        name: '生辰八字',
+        sort: 3.5,
+        parentId: 0,
+        path: AppRoute.Birth,
+        type: 1
+    },
+    {
         id: 30,
         className: 'flaticon-user',
         name: '姓名學',

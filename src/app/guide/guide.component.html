@@ -3,6 +3,7 @@
   <ul>
     <li>已經有名字，想知道好不好：<a [routerLink]="AppRoute.Name.Fortune">姓名運勢</a>、<a [routerLink]="AppRoute.Company.Name">公司名稱運勢</a></li>
     <li>還沒決定名字，想找適合的：<a [routerLink]="AppRoute.Name.Find">找姓名</a>、<a [routerLink]="AppRoute.Company.Find">找公司名稱</a></li>
+    <li>想知道八字的五行和骨重：<a [routerLink]="AppRoute.Birth">生辰八字</a></li>
     <li>想查一個字的筆劃、五行或意思：<a [routerLink]="AppRoute.Word.Word">字典</a></li>
   </ul>
 
@@ -13,7 +14,7 @@
     <ol>
       <li>分別輸入姓和名，各一或兩個字。</li>
       <li>按「看運勢」。</li>
-      <li>先看五格與三才的吉凶，再點選「詳細說明」的項目看內容。</li>
+      <li>先看總分，再看五格與三才的吉凶。點選「詳細說明」的項目可以看內容。</li>
       <li>最下方有每個字的筆劃、五行與字義。</li>
     </ol>
   </details>
@@ -21,11 +22,31 @@
     <summary>找姓名</summary>
     <ol>
       <li>輸入姓，系統會自動列出適合的三才配置。</li>
+      <li>想用名字補五行，輸入生日後按「看八字」，會自動選好八字缺的五行，也可以自己改選。不需要可以略過。</li>
       <li>點一個標示「吉」的配置。不確定時任選一個即可。</li>
-      <li>依序點選第一個字和第二個字。喜歡的字沒出現時，可以勾選「顯示罕用字」，或改選其他三才配置。</li>
+      <li>依序點選第一個字和第二個字。能補五行的字會排在前面並標示「可補」。喜歡的字沒出現時，可以勾選「顯示罕用字」，或改選其他三才配置。</li>
       <li>看結果。不滿意可以按「換第一個字」、「換第二個字」，或點上方的步驟重選。</li>
     </ol>
+    <p>切換到其他頁再回來，會保留原本的選擇。改了姓就會重新開始。</p>
     <p>這裡只能找兩個字的名。單名請用「姓名運勢」試算。</p>
+  </details>
+  <details [open]="topic == 'birth'">
+    <summary>看生辰八字與骨重</summary>
+    <ol>
+      <li>輸入國曆的出生日期與時間，按「看八字」。</li>
+      <li>不知道時間可以勾選「不知道出生時間」，會少算時柱，也無法算骨重。</li>
+      <li>在台灣時鐘撥快 1 小時的期間出生，會出現「扣除 1 小時」的選項。</li>
+    </ol>
+    <p>計算方式：</p>
+    <ul>
+      <li>年、月、日、時各換成一個天干和一個地支，共八個字，再統計每個字的五行。</li>
+      <li>年柱從立春起算，月柱依節氣換月，晚上 11 點後算隔天。</li>
+      <li>天干：甲乙木、丙丁火、戊己土、庚辛金、壬癸水。</li>
+      <li>地支：寅卯木、巳午火、辰戌丑未土、申酉金、亥子水。</li>
+      <li>五行只數這八個字，沒有計入地支裡藏的天干，也沒有判斷強弱與喜用神。</li>
+      <li>骨重依袁天罡稱骨法，把農曆年、月、日與時辰的重量相加，一兩是 10 錢，範圍是 2 兩 1 錢到 7 兩 1 錢。</li>
+    </ul>
+    <p>時間以台灣、中國、香港使用的標準時間計算，沒有依出生地經度調整。其他時區出生的結果可能不同。</p>
   </details>
   <details [open]="topic == 'company-name'">
     <summary>看公司名稱運勢</summary>
@@ -84,6 +105,30 @@
       <dt>字義待考、讀音不詳</dt>
       <dd>現有資料查不到這個字的意思或讀音，多半是罕見的人名、地名用字。</dd>
     </dl>
+  </details>
+
+  <details [open]="topic == 'score'">
+    <summary>姓名總分怎麼算</summary>
+    <p>每一項依吉凶換成分數，再乘上比重相加，滿分 100。</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>項目</th><th>比重</th><th>理由</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of weights">
+          <td class="fit">{{item.name}}</td>
+          <td class="fit">{{item.weight}}%</td>
+          <td>{{item.reason}}</td>
+        </tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>吉 100 分、吉多於凶 80、半吉 70、平 60、凶多吉少 50、凶 30。</li>
+      <li>等級：<ng-container *ngFor="let item of levels;let last = last">{{item.name}} {{last ? '未滿 ' + levels[levels.length - 2].min + ' 分。' : item.min + ' 分以上、'}}</ng-container></li>
+      <li>天格由姓決定，無法選擇，所以不單獨計分。</li>
+      <li>多數名字會落在普通或較弱，這是正常的。</li>
+    </ul>
+    <p>輕重順序參考姓名學的說法，百分比為本站自訂，沒有公認的標準。各網站的算法不同，分數只適合在這裡互相比較。</p>
   </details>
 
   <h2>常見問題</h2>

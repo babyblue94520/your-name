@@ -1,4 +1,18 @@
 <ng-container *ngIf="result">
+  <div class="score">
+    <div class="score-total">
+      <span>總分</span>
+      <strong>{{result.score.total}}</strong>
+      <span class="luck-tag {{result.score.level.level}}">{{result.score.level.name}}</span>
+    </div>
+    <ul class="score-items">
+      <li *ngFor="let item of result.score.items">{{item.name}} <strong>{{item.score}}</strong>／{{item.weight}}</li>
+    </ul>
+    <p class="hint">
+      比重為本站自訂，僅供參考，不適合和其他網站的分數比較。
+      <a [routerLink]="['/guide']" [queryParams]="{topic: 'score'}">總分怎麼算？</a>
+    </p>
+  </div>
   <p class="hint">
     <a [routerLink]="['/guide']" [queryParams]="{topic: 'terms'}">五格、三才是什麼？</a>
   </p>

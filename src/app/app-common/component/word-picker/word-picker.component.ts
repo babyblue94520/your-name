@@ -27,6 +27,9 @@ export class WordPickerComponent {
   public selected: Word;
   @Input()
   public prefix = '';
+  /** 需要補的五行，會加上標示 */
+  @Input()
+  public needs: string[] = [];
   @Output()
   public pick = new EventEmitter<Word>();
 

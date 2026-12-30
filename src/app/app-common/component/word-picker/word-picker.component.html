@@ -1,5 +1,6 @@
 <div class="group" *ngFor="let group of groups">
   <div class="type-tag" [attr.data-type]="group.type">{{group.name}}</div>
+  <span class="need" *ngIf="needs.includes(group.type)">可補</span>
   <div class="words">
     <button type="button" class="choice" *ngFor="let word of group.words;trackBy:trackWord"
       [class.active]="selected == word" [class.guess]="word.guess" [attr.aria-pressed]="selected == word" [title]="word.sound + '　' + word.num + ' 劃' + (word.guess ? '　五行為推定' : '')"

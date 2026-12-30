@@ -12,6 +12,10 @@ export enum AppRouteName {
     , Index = 'index'
     , Company = 'company'
     , Name = 'name'
+    /**
+     * 生辰八字
+     */
+    , Birth = 'birth'
     , Word = 'word'
     /**
      * 操作指南
@@ -25,6 +29,7 @@ export enum AppRouteName {
 export class AppRoute {
     public static Index = ['/index'];
     public static Guide = ['/guide'];
+    public static Birth = ['/birth'];
     public static Company = {} as CompanyRoute;
     public static Name = {} as NameRoute;
     public static Word = {} as WordRoute;

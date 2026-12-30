@@ -6,3 +6,20 @@
   margin-top: .8em;
   border-top: 1px solid #eee;
 }
+
+.need-hint {
+  margin: .4em 0;
+}
+
+.supply {
+  display: flex;
+  flex-wrap: wrap;
+  margin: .6em 0;
+  padding: .6em .8em;
+  border-radius: 6px;
+  background-color: #f6f7f9;
+
+  > * {
+    margin-right: 1em;
+  }
+}

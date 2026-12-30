@@ -1,5 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ScoreUtil } from 'ts/util/score-util';
 import { BasicComponent } from '../basic-component';
 
 /**
@@ -14,6 +15,8 @@ import { BasicComponent } from '../basic-component';
 })
 export class GuideComponent extends BasicComponent implements AfterViewInit {
   public topic: string;
+  public weights = ScoreUtil.weights;
+  public levels = ScoreUtil.levels;
 
   constructor(route: ActivatedRoute, private elementRef: ElementRef) {
     super();

@@ -5,6 +5,7 @@ import { SortUtil } from 'ts/util/sort-util';
 import { Asserts } from 'ts/util/asserts';
 import { Word } from 'ts/constant/word';
 import { LuckUtil } from 'ts/util/luck-util';
+import { NameScore, ScoreUtil } from 'ts/util/score-util';
 
 /** 五格 */
 export interface NameGrid {
@@ -22,6 +23,8 @@ export interface NameResult {
     grids: NameGrid[];
     /** 三才 */
     three: NameFortune;
+    /** 總分 */
+    score: NameScore;
     /** 基礎運 */
     basic: NameFortuneOther;
     /** 成功運 */
@@ -147,9 +150,17 @@ export class NameFortuneService {
             , NameFortuneService.buildGrid('總格', '後運，中晚年', sum)
         ];
         let sky = grids[0].type, person = grids[1].type, land = grids[2].type, outside = grids[3].type;
+        let three = NameFortunesMap[sky + person + land];
         return {
             grids: grids
-            , three: NameFortunesMap[sky + person + land]
+            , three: three
+            , score: ScoreUtil.calculate({
+                '人格': grids[1].fortune.luck
+                , '地格': grids[2].fortune.luck
+                , '外格': grids[3].fortune.luck
+                , '總格': grids[4].fortune.luck
+                , '三才': three.luck
+            })
             , basic: NameFortuneBasicsMap[person + land]
             , success: NameFortuneSuccessMap[sky + person]
             , sociality: NameFortuneSocialityMap[person + outside]

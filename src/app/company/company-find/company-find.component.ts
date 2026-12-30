@@ -9,6 +9,14 @@ interface Form {
   count: number;
 }
 
+interface Selection {
+  total: number;
+  /** 筆劃組合，以逗號分隔 */
+  group: string;
+  name: string;
+  step: number;
+}
+
 @Component({
   standalone: false,
   selector: 'app-company-find',
@@ -29,6 +37,10 @@ export class CompanyFindComponent {
   @Cache.session('CompanyFind', false)
   public showRare: boolean;
 
+  /** 目前的選擇，切換頁面後用來還原 */
+  @Cache.session('CompanyFind', { total: 0, group: '', name: '', step: -1 })
+  private selection: Selection;
+
   public error = '';
   public fortune: CompanyFortune;
   /** 目前筆劃不是吉時，建議改用的筆劃 */
@@ -41,7 +53,9 @@ export class CompanyFindComponent {
   public step = -1;
 
   constructor(private cdf: ChangeDetectorRef, private elementRef: ElementRef) {
+    let selection = this.selection;
     this.findNumGroup();
+    this.restore(selection);
   }
 
   @Delay(400)
@@ -60,6 +74,7 @@ export class CompanyFindComponent {
     this.name = [];
     this.step = -1;
     this.numGroups = [];
+    this.saveSelection();
     this.fortune = undefined;
     this.luckNums = [];
     this.error = '';
@@ -100,6 +115,7 @@ export class CompanyFindComponent {
 
   public goTo(step: number) {
     this.step = step;
+    this.saveSelection();
     this.scrollToStep();
   }
 
@@ -118,6 +134,36 @@ export class CompanyFindComponent {
 
   public get done(): boolean {
     return !!this.currentGroup && this.step == this.currentGroup.length;
+  }
+
+  private saveSelection() {
+    this.selection = {
+      total: Number(this.form.total)
+      , group: this.currentGroup ? this.currentGroup.join(',') : ''
+      , name: this.name.map(w => w.word).join('')
+      , step: this.step
+    };
+  }
+
+  /**
+   * 還原先前的選擇，已經不能選的部分就停在那一步
+   */
+  private restore(selection: Selection) {
+    let group = this.numGroups.find(g => g.join(',') == selection.group);
+    if (selection.total != Number(this.form.total) || !group) {
+      return;
+    }
+    this.selectGroup(group);
+    for (let text of Array.from(selection.name)) {
+      let word = WordHome.wordMap[text];
+      if (this.done || !word || !this.types.includes(word.type) || !this.words[word.type].includes(word)) {
+        break;
+      }
+      this.selectWord(word);
+    }
+    if (selection.step < this.step) {
+      this.goTo(selection.step);
+    }
   }
 
   @Async(0)

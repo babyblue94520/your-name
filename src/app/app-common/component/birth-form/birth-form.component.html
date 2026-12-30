@@ -1,0 +1,23 @@
+<form (ngSubmit)="submit()" autocomplete="off" novalidate>
+  <div class="form-row">
+    <div class="cui-field">
+      <input type="date" id="birth-date" name="date" required [min]="minDate" [max]="maxDate" [(ngModel)]="store.date"
+        [attr.aria-invalid]="!!dateError">
+      <label for="birth-date">出生日期（國曆）</label>
+      <div class="error-message" role="alert" *ngIf="dateError">{{dateError}}</div>
+    </div>
+    <div class="cui-field">
+      <input type="time" id="birth-time" name="time" [required]="!store.unknown" [disabled]="store.unknown" [(ngModel)]="store.time"
+        [attr.aria-invalid]="!!timeError">
+      <label for="birth-time">出生時間</label>
+      <div class="error-message" role="alert" *ngIf="timeError">{{timeError}}</div>
+    </div>
+    <button type="submit" class="cui-button">看八字</button>
+  </div>
+  <label class="check"><input type="checkbox" name="unknown" [(ngModel)]="store.unknown">不知道出生時間</label>
+  <div *ngIf="store.isFast">
+    <label class="check"><input type="checkbox" name="fast" [(ngModel)]="store.fast">扣除 1 小時</label>
+    <p class="hint">這段期間台灣的時鐘撥快了 1 小時（多為日光節約時間）。不是在台灣出生，或時間已經調整過，請取消勾選。</p>
+  </div>
+  <p class="hint">生日只在您的瀏覽器計算，不會上傳，關閉分頁後就會清除。</p>
+</form>

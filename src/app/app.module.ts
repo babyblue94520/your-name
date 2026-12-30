@@ -11,6 +11,7 @@ import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { NotFoundComponent } from './error/not-found/not-found.component';
 import { IndexComponent } from './index/index.component';
 import { GuideComponent } from './guide/guide.component';
+import { BirthComponent } from './birth/birth.component';
 import { AppRouteName } from 'ts/ng/router/app';
 import { Global } from 'ts/globle';
 import { MenuComponent } from 'app/menu/menu.component';
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: '', redirectTo: AppRouteName.Index, pathMatch: 'full' },
   { path: AppRouteName.Index, component: IndexComponent },
   { path: AppRouteName.Guide, component: GuideComponent },
+  { path: AppRouteName.Birth, component: BirthComponent },
   { path: AppRouteName.Company, children: CompanyModule.routes },
   { path: AppRouteName.Name, children: NameModule.routes },
   { path: AppRouteName.Word, children: WordModule.routes },
@@ -44,6 +46,7 @@ const routes: Routes = [
     , MenuComponent
     , IndexComponent
     , GuideComponent
+    , BirthComponent
   ],
   imports: [
     BrowserModule

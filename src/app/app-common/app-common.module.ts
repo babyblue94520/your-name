@@ -1,9 +1,11 @@
 import { AccordionComponent } from './component/accordion/accordion.component';
 import { AutoCompleteDirective } from './directive/auto-complete/auto-complete.directive';
 import { CommonModule } from '@angular/common';
+import { BirthFormComponent } from './component/birth-form/birth-form.component';
 import { DatePickerDirective } from './directive/date-picker/date-picker.directive';
 import { DatePipe } from './pipe/date/date.pipe';
 import { DialogComponent } from './component/dialog/dialog.component';
+import { FormsModule } from '@angular/forms';
 import { InitElementDirective } from './directive/init-element/init-element.directive';
 import { LuckComponent } from './component/luck/luck.component';
 import { MoneyPipe } from './pipe/money/money.pipe';
@@ -22,6 +24,7 @@ import { WordPickerComponent } from './component/word-picker/word-picker.compone
 @NgModule({
   imports: [
     CommonModule,
+    FormsModule,
     RouterModule
   ],
   declarations: [
@@ -41,6 +44,7 @@ import { WordPickerComponent } from './component/word-picker/word-picker.compone
     LuckComponent,
     WordCardComponent,
     WordPickerComponent,
+    BirthFormComponent,
   ],
   exports: [
     AccordionComponent,
@@ -59,6 +63,7 @@ import { WordPickerComponent } from './component/word-picker/word-picker.compone
     LuckComponent,
     WordCardComponent,
     WordPickerComponent,
+    BirthFormComponent,
   ]
 })
 export class AppCommonModule { }

@@ -13,10 +13,16 @@ export class IndexComponent extends BasicComponent {
     {
       name: '姓名學'
       , links: [
-        { name: '名字運勢', path: this.AppRoute.Name.Fortune, description: '輸入姓名，查看五格、三才與每個字的意思。' }
-        , { name: '找名字', path: this.AppRoute.Name.Find, description: '根據三才配置，一步步找出您喜歡的名字組合。' }
+        { name: '名字運勢', path: this.AppRoute.Name.Fortune, description: '輸入姓名，查看總分、五格、三才與每個字的意思。' }
+        , { name: '找名字', path: this.AppRoute.Name.Find, description: '根據三才配置，一步步找出您喜歡的名字，也能依八字補五行。' }
         , { name: '三才表', path: this.AppRoute.Name.Three, description: '查看天、人、地三格五行配置的吉凶說明。' }
         , { name: '1-81數吉凶', path: this.AppRoute.Name.Num, description: '1、2 為木，3、4 為火，5、6 為土，7、8 為金，9、0 為水，各有不同涵義。' }
+      ]
+    }
+    , {
+      name: '生辰'
+      , links: [
+        { name: '生辰八字', path: this.AppRoute.Birth, description: '輸入出生日期與時間，查看八字的五行多寡與骨重幾兩。' }
       ]
     }
     , {
