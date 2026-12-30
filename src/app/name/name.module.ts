@@ -8,6 +8,7 @@ import { NameThreeComponent } from './name-three/name-three.component';
 import { NameComponent } from './name.component';
 import { NameFindComponent } from './name-find/name-find.component';
 import { NameNumComponent } from './name-num/name-num.component';
+import { NameRuleComponent } from './name-rule/name-rule.component';
 import { NameFortuneComponent } from './name-fortune/name-fortune.component';
 import { NameResultComponent } from './name-result/name-result.component';
 
@@ -23,6 +24,7 @@ import { NameResultComponent } from './name-result/name-result.component';
     , NameThreeComponent
     , NameFindComponent
     , NameNumComponent
+    , NameRuleComponent
     , NameFortuneComponent
     , NameResultComponent
   ]
@@ -36,6 +38,7 @@ export class NameModule {
         { path: NameRouteName.Find, component: NameFindComponent },
         { path: NameRouteName.Three, component: NameThreeComponent },
         { path: NameRouteName.Num, component: NameNumComponent },
+        { path: NameRouteName.Rule, component: NameRuleComponent },
       ]
     }
   ];

@@ -11,5 +11,6 @@
     <button type="button" class="text-button" *ngIf="foldable" [attr.aria-expanded]="opened" (click)="toggle()">
       {{opened ? '收合' : '看完整字義'}}
     </button>
+    <ng-content></ng-content>
   </div>
 </div>

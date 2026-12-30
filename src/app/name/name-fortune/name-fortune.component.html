@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page fixed-page">
   <form class="panel-card" (ngSubmit)="submit()" autocomplete="off">
     <div class="form-row">
       <div class="cui-field">
@@ -17,23 +17,25 @@
     </div>
   </form>
 
-  <p class="hint" *ngIf="!result">輸入姓和名，按「看運勢」就會列出總分、五格、三才與每個字的意思。</p>
+  <div [appResults]="result">
+    <p class="hint" *ngIf="!result">輸入姓和名，按「看運勢」就會列出總分、五格、三才與每個字的意思。</p>
 
-  <ng-container *ngIf="result">
-    <section class="panel-card">
-      <h2>五格與三才</h2>
-      <app-name-result [result]="result"></app-name-result>
-    </section>
-    <section class="panel-card">
-      <h2>單字解說</h2>
-      <p class="hint">筆劃採康熙字典計算，可能與平常書寫的筆劃不同，例如「陳」為 16 劃。</p>
-      <app-word-card *ngFor="let word of words" [word]="word"></app-word-card>
-    </section>
-  </ng-container>
+    <ng-container *ngIf="result">
+      <section class="panel-card">
+        <h2>五格與三才</h2>
+        <app-name-result [result]="result"></app-name-result>
+      </section>
+      <section class="panel-card">
+        <h2>單字解說</h2>
+        <p class="hint">筆劃採康熙字典計算，可能與平常書寫的筆劃不同，例如「陳」為 16 劃。</p>
+        <app-word-card *ngFor="let word of words" [word]="word"></app-word-card>
+      </section>
+    </ng-container>
 
-  <p class="hint">
-    也可以參考其他網站：
-    <a href="https://www.lnka.tw/app/analyzename.aspx" target="_blank" rel="noopener">靈匣網姓名測驗打分</a>、
-    <a href="http://v.8s8s.com/xingmingceshi_2.php" target="_blank" rel="noopener">姓名測試評分</a>
-  </p>
+    <p class="hint">
+      也可以參考其他網站：
+      <a href="https://www.lnka.tw/app/analyzename.aspx" target="_blank" rel="noopener">靈匣網姓名測驗打分</a>、
+      <a href="http://v.8s8s.com/xingmingceshi_2.php" target="_blank" rel="noopener">姓名測試評分</a>
+    </p>
+  </div>
 </div>

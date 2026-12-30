@@ -128,5 +128,14 @@ export const MenuRoutes: AuthRoute[] = [
         parentId: 30,
         path: AppRoute.Name.Num,
         type: 1
+    },
+    {
+        id: 35,
+        className: 'flaticon-what',
+        name: '好名字規則',
+        sort: 7,
+        parentId: 30,
+        path: AppRoute.Name.Rule,
+        type: 1
     }
 ];

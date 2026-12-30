@@ -1,29 +1,30 @@
 import { BasicComponent } from 'app/basic-component';
-import { Cache, CUI, Grid } from '@cui/core';
-import { DomUtil } from 'ts/util/dom-util';
+import { Cache, CUI } from '@cui/core';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnDestroy,
   ViewChild,
 } from '@angular/core';
 import { WordDialogComponent } from '../word-dialog/word-dialog.component';
-import { WordService } from 'ts/service/word-service';
+import { WordFilter, WordSearch, WordService } from 'ts/service/word-service';
+import { WordChange, WordChanges } from 'ts/service/word-changes';
 import { DownloadUtil } from 'ts/util/download-util';
 import { Word, WordHome } from 'ts/constant/word';
 
-
-interface SearchForm {
-  word: string;
-  num: number;
-  type: string;
+interface SearchForm extends WordSearch {
+  sort: string;
 }
 
 function defaultForm(): SearchForm {
   return {
     word: ''
+    , content: ''
     , num: undefined
     , type: ''
+    , filter: ''
+    , sort: ''
   };
 }
 
@@ -35,20 +36,44 @@ function defaultForm(): SearchForm {
   , changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WordComponent extends BasicComponent implements OnDestroy {
-  public grid: Grid.Grid<Word>;
+  public static readonly pageSize = 50;
+  public WordHome = WordHome;
+  public WordChanges = WordChanges;
+  public types = ['金', '木', '水', '火', '土'];
+  public filters: { value: WordFilter, name: string }[] = [
+    { value: 'main', name: '可選字' }
+    , { value: 'rare', name: '可選字中的罕用字' }
+    , { value: 'extra', name: '補充字' }
+    , { value: 'guess', name: '五行為推定' }
+    , { value: 'noSound', name: '讀音不詳' }
+    , { value: 'noContent', name: '字義待考' }
+  ];
 
   @ViewChild(WordDialogComponent)
   public dialog: WordDialogComponent;
-  @Cache.session('Word', defaultForm())
+  @Cache.session('WordSearch', defaultForm())
   public searchForm: SearchForm;
+
+  /** 符合條件的字 */
+  public total = 0;
+  public page = 1;
+  public pages = 1;
+  /** 目前這一頁的字 */
+  public words: Word[] = [];
+  /** 字典沒有的字 */
+  public missing = '';
+  /** 剛刪除的字，在畫面底部提供還原 */
+  public lastRemoved: WordChange;
+  /** 換頁或改變條件時更換，讓結果區回到開頭 */
+  public view = {};
+  private result: Word[] = [];
   /** 取消補充字典的載入通知 */
   private offExtraLoaded: () => void;
 
-  constructor() {
+  constructor(private cdf: ChangeDetectorRef) {
     super();
-    this.grid = this.buildGrid();
-    this.grid.load();
-    this.offExtraLoaded = WordHome.onExtraLoaded(() => this.grid.reload());
+    this.search();
+    this.offExtraLoaded = WordHome.onExtraLoaded(() => this.reload());
     WordHome.loadExtra();
   }
 
@@ -58,10 +83,14 @@ export class WordComponent extends BasicComponent implements OnDestroy {
   }
 
   /**
-   * 查詢
+   * 依條件查詢，回到第一頁
    */
   public search() {
-    this.grid.load();
+    // 重新指定才會存入暫存
+    this.searchForm = { ...this.searchForm };
+    this.page = 1;
+    this.view = {};
+    this.reload();
   }
 
   /**
@@ -73,112 +102,83 @@ export class WordComponent extends BasicComponent implements OnDestroy {
   }
 
   /**
+   * 換頁
+   */
+  public goPage(page: number) {
+    this.page = page;
+    this.view = {};
+    this.show();
+  }
+
+  public trackWord(index: number, word: Word) {
+    return word.word;
+  }
+
+  /**
    * 修改
    */
-  public modify = (record: Word, index, e: Event) => {
-    e.stopPropagation();
-    this.dialog.open(this.BasicState.Update, CUI.deepClone(record), index);
-  }
-
-  public download() {
-    WordService.findAll({}, (result) => {
-      DownloadUtil.js('words.js', 'var Words = ' + JSON.stringify(result.data.filter(w => !w.extra)) + ';');
-    });
+  public modify(word: Word) {
+    this.dialog.open(this.BasicState.Update, CUI.deepClone(word));
   }
 
   /**
-   * 下載補充字典
+   * 刪除，可以從修改紀錄還原
    */
-  public downloadExtra() {
-    if (WordHome.extraState != 'loaded') {
-      alert('補充字典還沒載入完成，請稍候再試');
-      return;
-    }
-    WordService.findAll({}, (result) => {
-      DownloadUtil.js('words-extra.js', 'var WordsExtra = ' + JSON.stringify(result.data.filter(w => w.extra)) + ';');
-    });
-  }
-
-  /**
-   * 刪除
-   */
-  public remove = (record: Word, index, e: Event) => {
-    e.stopPropagation();
-    if (!window.confirm('確定要刪除「' + record.word + '」？')) {
-      return;
-    }
-    WordService.remove(record, (result) => {
+  public remove(word: Word) {
+    WordService.remove(word, (result) => {
       if (result.success) {
-        this.grid.reload();
+        this.reload();
+        this.lastRemoved = WordChanges.list.find(c => c.origin.word == word.word);
       } else {
         alert(result.message);
       }
     });
   }
 
-  /**
-   * 完成
-   */
-  public onComplete = () => {
-    this.grid.reload();
+  public restore(change: WordChange) {
+    WordChanges.restore(change);
+    this.reload();
   }
 
   /**
-   * 產生grid
+   * 下載字典檔
+   * @param extra 是否為補充字典
    */
-  private buildGrid() {
-    return Grid.GridBuilder.build({
-      size: 50
-      , singleSort: false
-      , rowColumns: [
-        {
-          value: '', name: '操作', align: 'left', width: '1%', element: true, tdTranslate: true
-          , onRender: (value, record, index) => {
-            return [
-              DomUtil.buildButton({
-                text: '修改'
-                , className: 'small '
-                , onclick: this.modify.bind(this, record, index)
-              })
-              , DomUtil.buildButton({
-                text: '刪除'
-                , className: 'bg-accent small '
-                , onclick: this.remove.bind(this, record, index)
-              })
-            ];
-          }
-        }
-        , {
-          value: 'word', name: '字', align: 'left', width: '1%', canSort: true
-        }
-        , { value: 'num', name: '筆劃', align: 'left', width: '1%', canSort: true }
-        , {
-          value: 'sound', name: '音', align: 'left', width: '1%'
-          , onRender: (value) => value || '不詳'
-        }
-        , {
-          value: 'type', name: '五行', align: 'left', width: '1%', canSort: true
-          , onRender: (value, record) => value + (record.guess ? '（推定）' : '')
-        }
-        , {
-          value: 'content', name: '字義', align: 'left', width: '100%', maxWidth: '1000px'
-          , onRender: (value) => value || '未收錄'
-        }
-      ]
-      , contentColumns: [
-        {
-          value: 'content', name: ''
-        }
-      ]
-      , onLoad: (pageable: Grid.IPageable, callback: Grid.ILoad<Word>) => {
-        WordService.search(this.searchForm, pageable.sort, (result) => {
-          if (result.success) {
-            callback(result.data);
-          } else {
-            alert(result.message);
-          }
-        });
+  public download(extra: boolean) {
+    let data = JSON.stringify(WordHome.words.filter(w => !!w.extra == extra));
+    if (extra) {
+      DownloadUtil.js('words-extra.js', 'var WordsExtra = ' + data + ';\n');
+    } else {
+      DownloadUtil.js('words.js', 'var Words = ' + data + ';\n');
+    }
+    WordChanges.markDownloaded(extra);
+  }
+
+  /**
+   * 資料異動後重新查詢，留在目前這一頁
+   */
+  public reload = () => {
+    this.lastRemoved = undefined;
+    let sort = this.searchForm.sort ? [this.searchForm.sort] : [];
+    WordService.search(this.searchForm, sort, (result) => {
+      if (!result.success) {
+        alert(result.message);
+        return;
       }
+      this.result = result.data;
+      this.total = result.data.length;
+      this.pages = Math.max(1, Math.ceil(this.total / WordComponent.pageSize));
+      this.page = Math.min(this.page, this.pages);
+      let missing = WordService.isSound(this.searchForm.word) ? [] : WordService.parse(this.searchForm.word).missing;
+      this.missing = missing.length ? WordService.missingMessage(missing) : '';
+      this.show();
     });
+  }
+
+  private show() {
+    let start = (this.page - 1) * WordComponent.pageSize;
+    // 複製一份，修改後字卡才會更新
+    this.words = this.result.slice(start, start + WordComponent.pageSize).map(w => ({ ...w }));
+    this.cdf.markForCheck();
   }
 }

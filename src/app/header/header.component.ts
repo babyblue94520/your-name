@@ -27,6 +27,7 @@ export class HeaderComponent extends BasicComponent implements AfterViewInit {
     , '/name/find': 'name-find'
     , '/name/three': 'terms'
     , '/name/num': 'terms'
+    , '/name/rule': 'terms'
     , '/birth': 'birth'
     , '/company/name': 'company-name'
     , '/company/find': 'company-find'

@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page fixed-page">
   <section class="panel-card">
     <div class="cui-field name-field">
       <input type="text" id="start-name" name="startName" autocomplete="off" required [(ngModel)]="startName"
@@ -9,114 +9,116 @@
     </div>
   </section>
 
-  <section class="panel-card" *ngIf="step == Step.Three">
-    <h2>用名字補五行（可略過）</h2>
-    <p class="hint">輸入生日，會算出八字缺的五行，選字時優先列出能補的字。</p>
-    <app-birth-form (calculated)="changeBirth($event)"></app-birth-form>
-    <p *ngIf="birth">
-      五行：<ng-container *ngFor="let item of birth.counts;let last = last">{{item.type}} {{item.count}}{{last ? '' : '、'}}</ng-container>。
-      <ng-container *ngIf="birth.missing.length > 0">八字缺<strong>{{birth.missing.join('、')}}</strong>。</ng-container>
-      <ng-container *ngIf="birth.missing.length == 0">五行都有，沒有缺少。</ng-container>
-      <a [routerLink]="['/birth']">看完整八字</a>
-    </p>
-    <h3>要補的五行</h3>
-    <button type="button" class="choice" *ngFor="let type of needTypes" [class.active]="needs.includes(type)"
-      [attr.aria-pressed]="needs.includes(type)" (click)="toggleNeed(type)">{{type}}</button>
-    <p class="hint">{{birth ? '預設為八字缺的五行，' : '已經知道要補什麼，也可以直接選。'}}{{birth ? '可以點選更改。' : ''}}</p>
-    <p *ngFor="let supply of supplies">姓「{{supply.words}}」屬{{supply.type}}，已經補到{{supply.type}}。</p>
-  </section>
+  <nav class="steps" *ngIf="startNameWords.length > 0" aria-label="選名步驟">
+    <button type="button" class="step" [class.active]="step == Step.Three" (click)="goTo(Step.Three)">
+      <small>1 三才</small>
+      <strong>{{current ? current.fortune.type : '選擇'}}</strong>
+    </button>
+    <button type="button" class="step" [class.active]="step == Step.First" [disabled]="!current"
+      [title]="current ? '' : '請先選擇三才配置'" (click)="goTo(Step.First)">
+      <small>2 第一個字</small>
+      <strong>{{firstWord ? firstWord.word : '－'}}</strong>
+    </button>
+    <button type="button" class="step" [class.active]="step == Step.Second" [disabled]="!firstWord"
+      [title]="firstWord ? '' : '請先選擇第一個字'" (click)="goTo(Step.Second)">
+      <small>3 第二個字</small>
+      <strong>{{secondWord ? secondWord.word : '－'}}</strong>
+    </button>
+    <button type="button" class="step" [class.active]="step == Step.Done" [disabled]="!result"
+      [title]="result ? '' : '請先選擇第二個字'" (click)="goTo(Step.Done)">
+      <small>4 結果</small>
+      <strong>{{result ? startName + firstWord.word + secondWord.word : '－'}}</strong>
+    </button>
+  </nav>
 
-  <ng-container *ngIf="startNameWords.length > 0">
-    <nav class="steps" aria-label="選名步驟">
-      <button type="button" class="step" [class.active]="step == Step.Three" (click)="goTo(Step.Three)">
-        <small>1 三才</small>
-        <strong>{{current ? current.fortune.type : '選擇'}}</strong>
-      </button>
-      <button type="button" class="step" [class.active]="step == Step.First" [disabled]="!current"
-        [title]="current ? '' : '請先選擇三才配置'" (click)="goTo(Step.First)">
-        <small>2 第一個字</small>
-        <strong>{{firstWord ? firstWord.word : '－'}}</strong>
-      </button>
-      <button type="button" class="step" [class.active]="step == Step.Second" [disabled]="!firstWord"
-        [title]="firstWord ? '' : '請先選擇第一個字'" (click)="goTo(Step.Second)">
-        <small>3 第二個字</small>
-        <strong>{{secondWord ? secondWord.word : '－'}}</strong>
-      </button>
-      <button type="button" class="step" [class.active]="step == Step.Done" [disabled]="!result"
-        [title]="result ? '' : '請先選擇第二個字'" (click)="goTo(Step.Done)">
-        <small>4 結果</small>
-        <strong>{{result ? startName + firstWord.word + secondWord.word : '－'}}</strong>
-      </button>
-    </nav>
-
+  <div [appResults]="step">
     <section class="panel-card" *ngIf="step == Step.Three">
-      <h2>第 1 步：選擇三才配置</h2>
-      <p class="hint">
-        三才會決定名字可用的筆劃，點一個就會進到下一步。
-        <ng-container *ngIf="!showAll">這裡只列出「吉」的配置，不確定時任選一個即可。</ng-container>
-        <ng-container *ngIf="showAll">灰色的配置沒有吉祥的筆劃可以搭配，不能選。</ng-container>
-        <a [routerLink]="['/guide']" [queryParams]="{topic: 'terms'}">三才是什麼？</a>
+      <h2>用名字補五行（可略過）</h2>
+      <p class="hint">輸入生日，會算出八字缺的五行，選字時優先列出能補的字。</p>
+      <app-birth-form (calculated)="changeBirth($event)"></app-birth-form>
+      <p *ngIf="birth">
+        五行：<ng-container *ngFor="let item of birth.counts;let last = last">{{item.type}} {{item.count}}{{last ? '' : '、'}}</ng-container>。
+        <ng-container *ngIf="birth.missing.length > 0">八字缺<strong>{{birth.missing.join('、')}}</strong>。</ng-container>
+        <ng-container *ngIf="birth.missing.length == 0">五行都有，沒有缺少。</ng-container>
+        <a [routerLink]="['/birth']">看完整八字</a>
       </p>
-      <label class="check"><input type="checkbox" name="showAll" [(ngModel)]="showAll">顯示全部（含平、凶）</label>
-      <div>
-        <button type="button" class="choice" *ngFor="let option of visibleOptions" [class.active]="current == option"
-          [disabled]="option.nums.length == 0" [title]="option.nums.length == 0 ? '沒有吉祥的筆劃可以搭配' : option.fortune.title"
-          (click)="selectThree(option)">
-          {{option.fortune.type}}<app-luck [luck]="option.fortune.luck"></app-luck>
-        </button>
-      </div>
-      <p class="hint" *ngIf="visibleOptions.length == 0">這個姓沒有三才為吉的配置，可勾選「顯示全部」查看其他選擇。</p>
+      <h3>要補的五行</h3>
+      <button type="button" class="choice" *ngFor="let type of needTypes" [class.active]="needs.includes(type)"
+        [attr.aria-pressed]="needs.includes(type)" (click)="toggleNeed(type)">{{type}}</button>
+      <p class="hint">{{birth ? '預設為八字缺的五行，' : '已經知道要補什麼，也可以直接選。'}}{{birth ? '可以點選更改。' : ''}}</p>
+      <p *ngFor="let supply of supplies">姓「{{supply.words}}」屬{{supply.type}}，已經補到{{supply.type}}。</p>
     </section>
 
-    <section class="panel-card" *ngIf="step == Step.First">
-      <h2>第 2 步：選擇第一個字</h2>
-      <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
-      <p class="need-hint" *ngIf="needs.length > 0">
-        <ng-container *ngIf="remains.length > 0">還要補<strong>{{remains.join('、')}}</strong>，這些字排在每組最前面。</ng-container>
-        <ng-container *ngIf="remains.length == 0">要補的五行都補到了，這個字可以自由選。</ng-container>
-      </p>
-      <label class="check" *ngIf="remains.length > 0"><input type="checkbox" name="onlyNeeds" [(ngModel)]="onlyNeeds" (ngModelChange)="refreshNeeds()">只顯示能補的字</label>
-      <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
-      <div class="num-group" *ngFor="let group of firstGroups;trackBy:trackGroup">
-        <h3>{{group.num}} 劃</h3>
-        <app-word-picker [words]="group.words" [types]="pickTypes" [needs]="remains" [rare]="showRare" [selected]="firstWord" (pick)="selectFirst($event)">
-        </app-word-picker>
-      </div>
-    </section>
-
-    <section class="panel-card" *ngIf="step == Step.Second">
-      <h2>第 3 步：選擇第二個字，{{startName}}{{firstWord.word}}＿</h2>
-      <p class="hint">再點一個字就會顯示完整運勢。這裡的筆劃已避開地格、外格、總格為凶的組合。虛線框的字，五行為推定，僅供參考。</p>
-      <p class="need-hint" *ngIf="needs.length > 0">
-        <ng-container *ngIf="remains.length > 0">還要補<strong>{{remains.join('、')}}</strong>，這些字排在每組最前面。</ng-container>
-        <ng-container *ngIf="remains.length == 0">要補的五行都補到了，這個字可以自由選。</ng-container>
-      </p>
-      <label class="check" *ngIf="remains.length > 0"><input type="checkbox" name="onlyNeeds" [(ngModel)]="onlyNeeds" (ngModelChange)="refreshNeeds()">只顯示能補的字</label>
-      <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
-      <div class="num-group" *ngFor="let group of secondGroups;trackBy:trackGroup">
-        <h3>{{group.num}} 劃</h3>
-        <app-word-picker [words]="group.words" [types]="pickTypes" [needs]="remains" [rare]="showRare" [selected]="secondWord" (pick)="selectSecond($event)">
-        </app-word-picker>
-      </div>
-    </section>
-
-    <ng-container *ngIf="step == Step.Done && result">
-      <section class="panel-card">
-        <h2>{{startName}}{{firstWord.word}}{{secondWord.word}}</h2>
-        <button type="button" class="text-button" (click)="goTo(Step.Second)">換第二個字</button>
-        <button type="button" class="text-button" (click)="goTo(Step.First)">換第一個字</button>
-        <div class="supply" *ngIf="needs.length > 0">
-          <strong>補五行</strong>
-          <span *ngFor="let supply of supplies"><span class="type-tag" [attr.data-type]="supply.type">{{supply.type}}</span> 由「{{supply.words}}」補上</span>
-          <span *ngIf="remains.length > 0">還沒補到{{remains.join('、')}}</span>
-          <span *ngIf="remains.length == 0">全部補到了</span>
+    <ng-container *ngIf="startNameWords.length > 0">
+      <section class="panel-card" *ngIf="step == Step.Three">
+        <h2>第 1 步：選擇三才配置</h2>
+        <p class="hint">
+          三才會決定名字可用的筆劃，點一個就會進到下一步。
+          <ng-container *ngIf="!showAll">這裡只列出「吉」的配置，不確定時任選一個即可。</ng-container>
+          <ng-container *ngIf="showAll">灰色的配置沒有吉祥的筆劃可以搭配，不能選。</ng-container>
+          <a [routerLink]="['/guide']" [queryParams]="{topic: 'terms'}">三才是什麼？</a>
+        </p>
+        <label class="check"><input type="checkbox" name="showAll" [(ngModel)]="showAll">顯示全部（含平、凶）</label>
+        <div>
+          <button type="button" class="choice" *ngFor="let option of visibleOptions" [class.active]="current == option"
+            [disabled]="option.nums.length == 0" [title]="option.nums.length == 0 ? '沒有吉祥的筆劃可以搭配' : option.fortune.title"
+            (click)="selectThree(option)">
+            {{option.fortune.type}}<app-luck [luck]="option.fortune.luck"></app-luck>
+          </button>
         </div>
-        <app-name-result [result]="result"></app-name-result>
+        <p class="hint" *ngIf="visibleOptions.length == 0">這個姓沒有三才為吉的配置，可勾選「顯示全部」查看其他選擇。</p>
       </section>
-      <section class="panel-card">
-        <h2>單字解說</h2>
-        <app-word-card *ngFor="let word of startNameWords.concat(firstWord, secondWord)" [word]="word"></app-word-card>
+
+      <section class="panel-card" *ngIf="step == Step.First">
+        <h2>第 2 步：選擇第一個字</h2>
+        <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
+        <p class="need-hint" *ngIf="needs.length > 0">
+          <ng-container *ngIf="remains.length > 0">還要補<strong>{{remains.join('、')}}</strong>，這些字排在每組最前面。</ng-container>
+          <ng-container *ngIf="remains.length == 0">要補的五行都補到了，這個字可以自由選。</ng-container>
+        </p>
+        <label class="check" *ngIf="remains.length > 0"><input type="checkbox" name="onlyNeeds" [(ngModel)]="onlyNeeds" (ngModelChange)="refreshNeeds()">只顯示能補的字</label>
+        <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
+        <div class="num-group" *ngFor="let group of firstGroups;trackBy:trackGroup">
+          <h3>{{group.num}} 劃</h3>
+          <app-word-picker [words]="group.words" [types]="pickTypes" [needs]="remains" [rare]="showRare" [selected]="firstWord" (pick)="selectFirst($event)">
+          </app-word-picker>
+        </div>
       </section>
+
+      <section class="panel-card" *ngIf="step == Step.Second">
+        <h2>第 3 步：選擇第二個字，{{startName}}{{firstWord.word}}＿</h2>
+        <p class="hint">再點一個字就會顯示完整運勢。這裡的筆劃已避開地格、外格、總格為凶的組合。虛線框的字，五行為推定，僅供參考。</p>
+        <p class="need-hint" *ngIf="needs.length > 0">
+          <ng-container *ngIf="remains.length > 0">還要補<strong>{{remains.join('、')}}</strong>，這些字排在每組最前面。</ng-container>
+          <ng-container *ngIf="remains.length == 0">要補的五行都補到了，這個字可以自由選。</ng-container>
+        </p>
+        <label class="check" *ngIf="remains.length > 0"><input type="checkbox" name="onlyNeeds" [(ngModel)]="onlyNeeds" (ngModelChange)="refreshNeeds()">只顯示能補的字</label>
+        <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
+        <div class="num-group" *ngFor="let group of secondGroups;trackBy:trackGroup">
+          <h3>{{group.num}} 劃</h3>
+          <app-word-picker [words]="group.words" [types]="pickTypes" [needs]="remains" [rare]="showRare" [selected]="secondWord" (pick)="selectSecond($event)">
+          </app-word-picker>
+        </div>
+      </section>
+
+      <ng-container *ngIf="step == Step.Done && result">
+        <section class="panel-card">
+          <h2>{{startName}}{{firstWord.word}}{{secondWord.word}}</h2>
+          <button type="button" class="text-button" (click)="goTo(Step.Second)">換第二個字</button>
+          <button type="button" class="text-button" (click)="goTo(Step.First)">換第一個字</button>
+          <div class="supply" *ngIf="needs.length > 0">
+            <strong>補五行</strong>
+            <span *ngFor="let supply of supplies"><span class="type-tag" [attr.data-type]="supply.type">{{supply.type}}</span> 由「{{supply.words}}」補上</span>
+            <span *ngIf="remains.length > 0">還沒補到{{remains.join('、')}}</span>
+            <span *ngIf="remains.length == 0">全部補到了</span>
+          </div>
+          <app-name-result [result]="result"></app-name-result>
+        </section>
+        <section class="panel-card">
+          <h2>單字解說</h2>
+          <app-word-card *ngFor="let word of startNameWords.concat(firstWord, secondWord)" [word]="word"></app-word-card>
+        </section>
+      </ng-container>
     </ng-container>
-  </ng-container>
+  </div>
 </div>

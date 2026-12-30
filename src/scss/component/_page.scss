@@ -19,6 +19,52 @@ $header-height: 36px;
   }
 }
 
+// 填滿標頭以下的畫面，輸入條件固定在上方，只有結果區會捲動
+.fixed-page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - #{$header-height});
+  height: calc(100dvh - #{$header-height});
+  padding-bottom: 0;
+  // 畫面太矮，放不下條件與結果時才會捲動整頁
+  overflow-y: auto;
+
+  >* {
+    flex: none;
+  }
+
+  >.panel-card,
+  >.steps {
+    margin-bottom: .6em;
+  }
+
+  >.results {
+    flex: 1 0 8em;
+    margin: 0 -1em;
+    padding: 0 1em 1em 1em;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  >.panel-card {
+    padding-bottom: .6em;
+  }
+
+  // 手機上兩個欄位並排，留多一點空間給結果
+  .form-row {
+    column-gap: 1em;
+
+    .cui-field {
+      flex-basis: 8em;
+      min-width: 0;
+    }
+  }
+
+  >.panel-card .cui-field {
+    margin-bottom: .2em;
+  }
+}
+
 .panel-card {
   margin-bottom: 1em;
   padding: 1em;
@@ -117,15 +163,11 @@ $header-height: 36px;
 }
 
 .steps {
-  position: sticky;
-  top: $header-height;
-  z-index: 1;
   display: flex;
   margin-bottom: 1em;
   border: 1px solid #e3e6ea;
   border-radius: 6px;
   background-color: #fff;
-  scroll-margin-top: $header-height;
   overflow-x: auto;
 
   .step {

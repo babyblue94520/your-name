@@ -11,6 +11,7 @@ import { LuckComponent } from './component/luck/luck.component';
 import { MoneyPipe } from './pipe/money/money.pipe';
 import { NgModule } from '@angular/core';
 import { QuickDatePickerComponent } from './component/quick-date-picker/quick-date-picker.component';
+import { ResultsDirective } from './directive/results/results.directive';
 import { RouterModule } from '@angular/router';
 import { SafeHtmlPipe } from './pipe/safe-html/safe-html.pipe';
 import { ScrollTopComponent } from './component/scroll-top/scroll-top.component';
@@ -32,6 +33,7 @@ import { WordPickerComponent } from './component/word-picker/word-picker.compone
     DatePickerDirective,
     AutoCompleteDirective,
     InitElementDirective,
+    ResultsDirective,
     SafeHtmlPipe,
     DatePipe,
     MoneyPipe,
@@ -51,6 +53,7 @@ import { WordPickerComponent } from './component/word-picker/word-picker.compone
     DatePickerDirective,
     AutoCompleteDirective,
     InitElementDirective,
+    ResultsDirective,
     SafeHtmlPipe,
     DatePipe,
     MoneyPipe,

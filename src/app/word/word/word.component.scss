@@ -1,9 +1,82 @@
-// grid 由程式產生，沒有元件的樣式屬性，需要 ::ng-deep
-:host ::ng-deep .view-content td:last-child * {
-  white-space: pre-wrap;
-  word-break: break-word;
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr));
+  gap: 0 .8em;
+
+  .cui-field {
+    width: auto;
+    min-width: 0;
+    margin-bottom: .6em;
+  }
 }
 
-.panel-card {
-  margin: 1em;
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .5em;
+
+  .text-button {
+    padding-right: 0;
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  .choice {
+    min-height: 2.2em;
+    margin: 0;
+    padding: 0 .5em;
+  }
+}
+
+.changes {
+  border-color: #e0b84c;
+  background-color: #fffaf0;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    max-height: 12em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  li {
+    margin-right: 1.2em;
+  }
+
+  .text-button {
+    margin-left: .3em;
+  }
+}
+
+.list {
+  .text-button {
+    margin-right: .8em;
+  }
+}
+
+.removed {
+  position: sticky;
+  bottom: .5em;
+  width: fit-content;
+  margin: .5em auto 0 auto;
+  padding: .3em 1em;
+  border-radius: 6px;
+  background-color: #2b333d;
+  color: #fff;
+
+  .text-button {
+    margin: 0 0 0 .8em;
+    color: #9fd0ff;
+  }
+}
+
+.danger,
+.missing {
+  color: #b3123c;
 }

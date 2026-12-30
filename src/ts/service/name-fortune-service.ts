@@ -118,6 +118,13 @@ export class NameFortuneService {
         return NameNumFortunesMap[num > 81 ? (num - 1) % 80 + 1 : num];
     }
 
+    /**
+     * 筆劃的五行，由個位數決定
+     */
+    public static getNumType(num: number): string {
+        return NumTypes[num % 10];
+    }
+
     public static isLuckNum(num: number): boolean {
         return NameFortuneService.getNumFortune(num).luck != '凶';
     }
@@ -213,7 +220,7 @@ export class NameFortuneService {
             name: name
             , description: description
             , total: total
-            , type: NumTypes[total % 10]
+            , type: NameFortuneService.getNumType(total)
             , fortune: NameFortuneService.getNumFortune(total)
         };
     }

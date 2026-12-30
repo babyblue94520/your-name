@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef } from '@angular/core';
-import { Async, Cache, Delay } from '@cui/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { Cache, Delay } from '@cui/core';
 import { NameFortune } from 'ts/data/entity/entity';
 import { NameFortuneService, NameResult } from 'ts/service/name-fortune-service';
 import { WordService } from 'ts/service/word-service';
@@ -93,7 +93,7 @@ export class NameFindComponent {
   public secondWord: Word;
   public result: NameResult;
 
-  constructor(private cdf: ChangeDetectorRef, private elementRef: ElementRef) {
+  constructor(private cdf: ChangeDetectorRef) {
     let selection = this.selection;
     this.birth = BirthStore.calculate();
     this.needs = this.birth ? this.birth.missing : [];
@@ -220,7 +220,7 @@ export class NameFindComponent {
   }
 
   /**
-   * 切換步驟，並捲動到最上方讓使用者看到下一步
+   * 切換步驟
    */
   public goTo(step: Step) {
     this.step = step;
@@ -232,21 +232,10 @@ export class NameFindComponent {
       , step: step
     };
     this.refreshNeeds();
-    if (step != Step.Three || this.current) {
-      this.scrollToStep();
-    }
   }
 
   public trackGroup(index: number, group: NumGroup) {
     return group.num;
-  }
-
-  @Async(0)
-  private scrollToStep() {
-    let element = this.elementRef.nativeElement.querySelector('.steps') as HTMLElement;
-    if (element && element.getBoundingClientRect().top < 0) {
-      element.scrollIntoView();
-    }
   }
 
   /**

@@ -16,9 +16,11 @@ import { Word } from 'ts/constant/word';
 })
 export class WordDialogComponent extends BasicComponent {
   public state = BasicState.None;
-  public title: string;
   public form: Word;
-  public index: number;
+  public types = ['金', '木', '水', '火', '土'];
+  /** 開啟時五行是否為推定 */
+  public guessed = false;
+  public error = '';
   @ViewChild(DialogComponent)
   public dialog: DialogComponent;
   @Input()
@@ -45,38 +47,20 @@ export class WordDialogComponent extends BasicComponent {
    * 開啟
    * @param state
    * @param form
-   * @param index
    */
-  public open(state: BasicState, form?: Word, index?: number) {
+  public open(state: BasicState, form: Word) {
     this.state = state;
-    this.index = index || 0;
     this.form = form;
-    if (this.state == BasicState.Insert) {
-      this.title = '新增';
-      if (!form) {
-        this.initForm();
-      }
-    } else if (this.state == BasicState.Update) {
-      this.title = '修改';
-    }
+    this.guessed = !!form.guess;
+    this.error = '';
     this.dialog.open();
-  }
-
-  /**
-   * 取消
-   */
-  public close() {
-    this.dialog.close();
-    this.cancel();
   }
 
   /**
    * 提交
    */
   public save = () => {
-    if (this.state == BasicState.Insert) {
-      // WordService.add(this.form, this.callback);
-    } else if (this.state == BasicState.Update) {
+    if (this.state == BasicState.Update) {
       WordService.modify(this.form, this.callback);
     }
   }
@@ -90,11 +74,11 @@ export class WordDialogComponent extends BasicComponent {
   }
 
   /**
-  * 新增返回
+  * 儲存返回
   */
   public callback = (result: IAjaxManagerResult) => {
     if (!result.success) {
-      alert(AjaxUtil.getMessage(result));
+      this.error = AjaxUtil.getMessage(result);
       return;
     }
     this.dialog.close();

@@ -1,34 +1,86 @@
-<form class="panel-card" (ngSubmit)="search()" autocomplete="off">
-  <div class="cui-row">
-    <div class="cui-field cui-col-xs32-4">
-      <input type="text" id="search-word" name="word" [(ngModel)]="searchForm.word">
-      <label for="search-word">字（可輸入多個）</label>
+<div class="page fixed-page">
+  <form class="panel-card" (ngSubmit)="search()" autocomplete="off">
+    <div class="fields">
+      <div class="cui-field">
+        <input type="text" id="search-word" name="word" [(ngModel)]="searchForm.word" (ngModelChange)="search()">
+        <label for="search-word">字或注音</label>
+      </div>
+      <div class="cui-field">
+        <input type="text" id="search-content" name="content" [(ngModel)]="searchForm.content" (ngModelChange)="search()">
+        <label for="search-content">字義包含</label>
+      </div>
+      <div class="cui-field">
+        <input type="number" id="search-num" name="num" min="1" [(ngModel)]="searchForm.num" (ngModelChange)="search()">
+        <label for="search-num">康熙筆劃</label>
+      </div>
+      <div class="cui-field">
+        <select id="search-type" name="type" [(ngModel)]="searchForm.type" (ngModelChange)="search()" notTranslate>
+          <option value="">全部</option>
+          <option *ngFor="let type of types" [value]="type">{{type}}</option>
+        </select>
+        <label for="search-type">五行</label>
+      </div>
+      <div class="cui-field">
+        <select id="search-filter" name="filter" [(ngModel)]="searchForm.filter" (ngModelChange)="search()" notTranslate>
+          <option value="">全部</option>
+          <option *ngFor="let filter of filters" [value]="filter.value">{{filter.name}}</option>
+        </select>
+        <label for="search-filter">範圍</label>
+      </div>
+      <div class="cui-field">
+        <select id="search-sort" name="sort" [(ngModel)]="searchForm.sort" (ngModelChange)="search()" notTranslate>
+          <option value="">預設</option>
+          <option value="num,asc">筆劃少到多</option>
+          <option value="num,desc">筆劃多到少</option>
+        </select>
+        <label for="search-sort">排序</label>
+      </div>
     </div>
-    <div class="cui-field cui-col-xs32-4">
-      <input type="number" id="search-num" name="num" min="1" [(ngModel)]="searchForm.num">
-      <label for="search-num">筆劃（康熙字典）</label>
+    <div class="status">
+      <span role="status">共 {{total | number}} 字</span>
+      <button type="button" class="text-button" aria-label="清除查詢條件" (click)="clean()">清除</button>
+      <nav aria-label="換頁" *ngIf="pages > 1">
+        <button type="button" class="choice" aria-label="上一頁" [disabled]="page == 1" (click)="goPage(page - 1)">‹</button>
+        <span>{{page | number}} / {{pages | number}}</span>
+        <button type="button" class="choice" aria-label="下一頁" [disabled]="page == pages" (click)="goPage(page + 1)">›</button>
+      </nav>
     </div>
-    <div class="cui-field cui-col-xs32-4">
-      <select id="search-type" name="type" [(ngModel)]="searchForm.type" (ngModelChange)="search()" notTranslate>
-        <option value="">全部</option>
-        <option value="金">金</option>
-        <option value="木">木</option>
-        <option value="水">水</option>
-        <option value="火">火</option>
-        <option value="土">土</option>
-        <option value="guess">推定</option>
-      </select>
-      <label for="search-type">五行</label>
-    </div>
+  </form>
+
+  <div [appResults]="view">
+    <section class="panel-card changes" *ngIf="WordChanges.list.length || WordChanges.isUnsaved(false) || WordChanges.isUnsaved(true)">
+      <h2>修改紀錄（{{WordChanges.list.length}}）</h2>
+      <ul>
+        <li *ngFor="let change of WordChanges.list">
+          <strong>{{change.origin.word}}</strong> {{change.removed ? '已刪除' : '已修改'}}
+          <button type="button" class="text-button" [attr.aria-label]="'還原「' + change.origin.word + '」'" (click)="restore(change)">還原</button>
+        </li>
+      </ul>
+      <p class="hint">重新整理網頁後，這些修改會消失。要永久保留，請下載字典檔並取代專案裡的檔案。<a [routerLink]="['/guide']" [queryParams]="{topic: 'word'}">如何保留修改？</a></p>
+      <button type="button" class="cui-button" *ngIf="WordChanges.isUnsaved(false)" (click)="download(false)">下載字典</button>
+      <button type="button" class="cui-button" *ngIf="WordChanges.isUnsaved(true)" (click)="download(true)">下載補充字典</button>
+      <p class="hint" *ngIf="!WordChanges.isUnsaved(false) && !WordChanges.isUnsaved(true)">修改都已下載。</p>
+    </section>
+
+    <section class="panel-card list">
+      <p class="hint" *ngIf="WordHome.extraState == 'loading'">補充字還在載入，完成後會自動加入結果。</p>
+      <p class="hint" *ngIf="WordHome.extraState == 'error'">補充字載入失敗。<button type="button" class="text-button" (click)="WordHome.loadExtra()">重新載入</button></p>
+      <p class="missing" role="status" *ngIf="missing">{{missing}}</p>
+      <p *ngIf="!total">沒有符合條件的字，請減少或清除條件。</p>
+      <app-word-card *ngFor="let word of words; trackBy: trackWord" [word]="word">
+        <button type="button" class="text-button" [attr.aria-label]="'修改「' + word.word + '」'" (click)="modify(word)">修改</button>
+        <button type="button" class="text-button danger" [attr.aria-label]="'刪除「' + word.word + '」'" (click)="remove(word)">刪除</button>
+      </app-word-card>
+      <p class="removed" role="status" *ngIf="lastRemoved">已刪除「{{lastRemoved.origin.word}}」<button type="button" class="text-button" (click)="restore(lastRemoved)">還原</button></p>
+    </section>
+
+    <details>
+      <summary>下載字典檔</summary>
+      <p>
+        <button type="button" class="cui-button bg-dark" (click)="download(false)">下載字典</button>
+        <button type="button" class="cui-button bg-dark" [disabled]="WordHome.extraState != 'loaded'" (click)="download(true)">下載補充字典</button>
+      </p>
+    </details>
   </div>
-  <div class="cui-button-row center">
-    <button type="submit" class="cui-button">查詢</button>
-    <button type="button" class="cui-button bg-dark" (click)="clean()">清除</button>
-    <button type="button" class="cui-button bg-dark" (click)="download()">下載字典</button>
-    <button type="button" class="cui-button bg-dark" (click)="downloadExtra()">下載補充字典</button>
-  </div>
-  <p class="hint">輸入字可以查筆劃、讀音、五行與字義，也可以只用筆劃或五行找字。點欄位標題可以排序。</p>
-  <p class="hint">修改與刪除只在目前頁面有效，重新整理就會還原。<a [routerLink]="['/guide']" [queryParams]="{topic: 'word'}">如何保留修改？</a></p>
-</form>
-<div class="view-content" [appInitElement]="grid.getElement()"></div>
-<app-word-dialog [onComplete]="onComplete"></app-word-dialog>
+</div>
+<app-word-dialog [onComplete]="reload"></app-word-dialog>

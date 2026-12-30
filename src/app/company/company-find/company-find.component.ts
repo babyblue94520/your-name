@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef } from '@angular/core';
-import { Async, Cache, Delay } from '@cui/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { Cache, Delay } from '@cui/core';
 import { CompanyFortune } from 'ts/data/entity/entity';
 import { CompanyFortuneService } from 'ts/service/company-fortune-service';
 import { FiveTypeWords, Word, WordHome } from 'ts/constant/word';
@@ -52,7 +52,7 @@ export class CompanyFindComponent {
   /** 目前要選第幾個字，-1 為選擇筆劃組合 */
   public step = -1;
 
-  constructor(private cdf: ChangeDetectorRef, private elementRef: ElementRef) {
+  constructor(private cdf: ChangeDetectorRef) {
     let selection = this.selection;
     this.findNumGroup();
     this.restore(selection);
@@ -116,7 +116,6 @@ export class CompanyFindComponent {
   public goTo(step: number) {
     this.step = step;
     this.saveSelection();
-    this.scrollToStep();
   }
 
   /** 前一個字相生的五行，第一個字不限制 */
@@ -163,14 +162,6 @@ export class CompanyFindComponent {
     }
     if (selection.step < this.step) {
       this.goTo(selection.step);
-    }
-  }
-
-  @Async(0)
-  private scrollToStep() {
-    let element = this.elementRef.nativeElement.querySelector('.steps') as HTMLElement;
-    if (element && element.getBoundingClientRect().top < 0) {
-      element.scrollIntoView();
     }
   }
 }

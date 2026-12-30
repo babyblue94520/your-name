@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page fixed-page">
   <section class="panel-card">
     <div class="form-row">
       <div class="cui-field">
@@ -16,55 +16,60 @@
         <div class="message">不含「有限公司」等字</div>
       </div>
     </div>
-    <p *ngIf="fortune">
-      {{form.total}} 劃：<strong>{{fortune.name}}</strong><app-luck [luck]="fortune.luck"></app-luck>　{{fortune.content}}
-    </p>
-    <p class="suggest" *ngIf="luckNums.length > 0">
-      這個筆劃不是吉，可以改用附近的吉數：
-      <button type="button" class="choice" *ngFor="let num of luckNums" (click)="changeTotal(num)">{{num}} 劃</button>
-    </p>
   </section>
 
-  <ng-container *ngIf="!error">
-    <nav class="steps" aria-label="選名步驟">
-      <button type="button" class="step" [class.active]="step == -1" (click)="goTo(-1)">
-        <small>1 筆劃組合</small>
-        <strong>{{currentGroup ? currentGroup.join('＋') : '選擇'}}</strong>
+  <nav class="steps" *ngIf="!error" aria-label="選名步驟">
+    <button type="button" class="step" [class.active]="step == -1" (click)="goTo(-1)">
+      <small>1 筆劃組合</small>
+      <strong>{{currentGroup ? currentGroup.join('＋') : '選擇'}}</strong>
+    </button>
+    <ng-container *ngIf="currentGroup">
+      <button type="button" class="step" *ngFor="let num of currentGroup;let i = index" [class.active]="step == i"
+        [disabled]="i > name.length" [title]="i > name.length ? '請先選擇前面的字' : ''" (click)="goTo(i)">
+        <small>{{i + 2}} 第 {{i + 1}} 個字</small>
+        <strong>{{name[i] ? name[i].word : '－'}}</strong>
       </button>
-      <ng-container *ngIf="currentGroup">
-        <button type="button" class="step" *ngFor="let num of currentGroup;let i = index" [class.active]="step == i"
-          [disabled]="i > name.length" [title]="i > name.length ? '請先選擇前面的字' : ''" (click)="goTo(i)">
-          <small>{{i + 2}} 第 {{i + 1}} 個字</small>
-          <strong>{{name[i] ? name[i].word : '－'}}</strong>
-        </button>
-      </ng-container>
-    </nav>
+    </ng-container>
+  </nav>
 
-    <section class="panel-card" *ngIf="step == -1">
-      <h2>第 1 步：選擇筆劃組合</h2>
-      <p class="hint">每個數字是一個字的筆劃，點一組就會進到下一步。筆劃由小到大排列，根基較穩。</p>
-      <button type="button" class="choice" *ngFor="let group of numGroups" [class.active]="currentGroup == group"
-        (click)="selectGroup(group)">{{group.join('＋')}}</button>
-      <p class="hint" *ngIf="numGroups.length == 0">沒有可用的組合，請調整總筆劃或字數。</p>
-    </section>
-
-    <section class="panel-card" *ngIf="step >= 0 && !done">
-      <h2>第 {{step + 2}} 步：選擇第 {{step + 1}} 個字（{{currentGroup[step]}} 劃）</h2>
-      <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
-      <p class="hint" *ngIf="step > 0">依五行相生，前一個字屬{{name[step - 1].type}}，這個字選屬{{types[0]}}的字。</p>
-      <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
-      <app-word-picker [words]="words" [types]="types" [rare]="showRare" [prefix]="prefix" [selected]="name[step]"
-        (pick)="selectWord($event)"></app-word-picker>
-    </section>
-
-    <section class="panel-card" *ngIf="done">
-      <h2>{{prefix}}<app-luck [luck]="fortune.luck"></app-luck></h2>
-      <p>五行順序：
-        <ng-container *ngFor="let word of name;let last = last">
-          <span class="type-tag" [attr.data-type]="word.type">{{word.type}}</span><span class="guess-note" *ngIf="word.guess">（推定）</span><span *ngIf="!last"> → </span>
-        </ng-container>
+  <div [appResults]="step">
+    <section class="panel-card" *ngIf="fortune && (step == -1 || done)">
+      <p>
+        {{form.total}} 劃：<strong>{{fortune.name}}</strong><app-luck [luck]="fortune.luck"></app-luck>　{{fortune.content}}
       </p>
-      <app-word-card *ngFor="let word of name" [word]="word"></app-word-card>
+      <p class="suggest" *ngIf="luckNums.length > 0 && step == -1">
+        這個筆劃不是吉，可以改用附近的吉數：
+        <button type="button" class="choice" *ngFor="let num of luckNums" (click)="changeTotal(num)">{{num}} 劃</button>
+      </p>
     </section>
-  </ng-container>
+
+    <ng-container *ngIf="!error">
+      <section class="panel-card" *ngIf="step == -1">
+        <h2>第 1 步：選擇筆劃組合</h2>
+        <p class="hint">每個數字是一個字的筆劃，點一組就會進到下一步。筆劃由小到大排列，根基較穩。</p>
+        <button type="button" class="choice" *ngFor="let group of numGroups" [class.active]="currentGroup == group"
+          (click)="selectGroup(group)">{{group.join('＋')}}</button>
+        <p class="hint" *ngIf="numGroups.length == 0">沒有可用的組合，請調整總筆劃或字數。</p>
+      </section>
+
+      <section class="panel-card" *ngIf="step >= 0 && !done">
+        <h2>第 {{step + 2}} 步：選擇第 {{step + 1}} 個字（{{currentGroup[step]}} 劃）</h2>
+        <p class="hint">點一個喜歡的字就會進到下一步，想重選可以點上方的步驟。虛線框的字，五行為推定，僅供參考。</p>
+        <p class="hint" *ngIf="step > 0">依五行相生，前一個字屬{{name[step - 1].type}}，這個字選屬{{types[0]}}的字。</p>
+        <label class="check"><input type="checkbox" name="showRare" [(ngModel)]="showRare">顯示罕用字</label>
+        <app-word-picker [words]="words" [types]="types" [rare]="showRare" [prefix]="prefix" [selected]="name[step]"
+          (pick)="selectWord($event)"></app-word-picker>
+      </section>
+
+      <section class="panel-card" *ngIf="done">
+        <h2>{{prefix}}<app-luck [luck]="fortune.luck"></app-luck></h2>
+        <p>五行順序：
+          <ng-container *ngFor="let word of name;let last = last">
+            <span class="type-tag" [attr.data-type]="word.type">{{word.type}}</span><span class="guess-note" *ngIf="word.guess">（推定）</span><span *ngIf="!last"> → </span>
+          </ng-container>
+        </p>
+        <app-word-card *ngFor="let word of name" [word]="word"></app-word-card>
+      </section>
+    </ng-container>
+  </div>
 </div>

@@ -1,32 +1,30 @@
-<app-dialog [onClose]="cancel" [title]="title" [windowClassName]="'cui-col-xs32-10 cui-col-xs48-8 cui-col-xs64-6'">
+<app-dialog [onClose]="cancel" [title]="'修改「' + form.word + '」'" [windowClassName]="'cui-col-xs32-10 cui-col-xs48-8 cui-col-xs64-6'">
   <div class="cui-field">
-    <input type="text" readonly [(ngModel)]="form.word">
-    <label>字</label>
+    <input type="number" id="edit-num" min="1" [(ngModel)]="form.num">
+    <label for="edit-num">筆劃（康熙字典）</label>
   </div>
   <div class="cui-field">
-    <input type="number" min="1" [(ngModel)]="form.num">
-    <label>筆劃（康熙字典）</label>
+    <input type="text" id="edit-sound" [(ngModel)]="form.sound">
+    <label for="edit-sound">注音（不詳請留空）</label>
   </div>
   <div class="cui-field">
-    <input type="text" [(ngModel)]="form.sound">
-    <label>音</label>
-  </div>
-  <div class="cui-field">
-    <select [(ngModel)]="form.type" notTranslate>
+    <select id="edit-type" [(ngModel)]="form.type" (ngModelChange)="form.guess = false" notTranslate>
       <option value="">未收錄</option>
-      <option value="金">金</option>
-      <option value="木">木</option>
-      <option value="水">水</option>
-      <option value="火">火</option>
-      <option value="土">土</option>
+      <option *ngFor="let type of types" [value]="type">{{type}}</option>
     </select>
-    <label>五行</label>
+    <label for="edit-type">五行</label>
   </div>
+  <label class="check" *ngIf="guessed">
+    <input type="checkbox" [ngModel]="!form.guess" (ngModelChange)="form.guess = !$event">
+    五行已查證，不再標示為推定
+  </label>
   <div class="cui-field">
-    <textarea type="text" [(ngModel)]="form.content" rows="20"></textarea>
-    <label>字義</label>
+    <textarea id="edit-content" [(ngModel)]="form.content" rows="10"></textarea>
+    <label for="edit-content">字義</label>
   </div>
+  <p class="error" role="alert" *ngIf="error">{{error}}</p>
   <div class="cui-button-row right">
-    <button class="cui-button" (click)="save()">提交</button>
+    <button type="button" class="cui-button bg-dark" (click)="dialog.close()">取消</button>
+    <button type="button" class="cui-button" (click)="save()">儲存</button>
   </div>
 </app-dialog>

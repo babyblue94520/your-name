@@ -2,12 +2,31 @@ import { Asserts } from 'ts/util/asserts';
 import { IAjaxManagerResultCallback, AjaxTryCatch } from '@cui/core';
 import { Word, WordHome, FiveTypeWords } from 'ts/constant/word';
 import { SortUtil } from 'ts/util/sort-util';
+import { WordChanges } from 'ts/service/word-changes';
+
+/** 可選字、罕用字、補充字、五行推定、讀音不詳、字義待考 */
+export type WordFilter = 'main' | 'rare' | 'extra' | 'guess' | 'noSound' | 'noContent';
+
+const Filters: { [key in WordFilter]: (word: Word) => boolean } = {
+	main: w => !w.extra
+	, rare: w => !!w.rare
+	, extra: w => !!w.extra
+	, guess: w => !!w.guess
+	, noSound: w => !w.sound
+	, noContent: w => !w.content || w.content.indexOf('字義待考') != -1
+};
+
+const Tones = /[ˉˊˇˋ˙]/g;
+const Sound = /^[\u3105-\u312f\u31a0-\u31bfˉˊˇˋ˙]+$/;
 
 export interface WordSearch {
+	/** 一個或多個字，或是注音 */
 	word?: string;
+	/** 字義包含的文字 */
+	content?: string;
 	num?: number | string;
-	/** 五行，'guess' 為推定的字 */
 	type?: string;
+	filter?: WordFilter | '';
 }
 
 export interface WordParseResult {
@@ -22,27 +41,52 @@ export interface WordParseResult {
  */
 export class WordService {
 
-	@AjaxTryCatch(1)
-	public static findAll(formData, callback: IAjaxManagerResultCallback<Word[]>) {
-		callback({ success: true, data: WordHome.words });
-	}
-
 	/**
-	 * 依條件查詢，不會變動字典原本的順序
-	 * @param search 可一次輸入多個字
+	 * 依條件查詢，不會變動字典原本的順序。輸入多個字時依輸入的順序列出
+	 * @param search
 	 * @param sort
 	 */
 	@AjaxTryCatch(2)
 	public static search(search: WordSearch, sort: string[], callback: IAjaxManagerResultCallback<Word[]>) {
-		let word = (search.word || '').trim();
+		let word = (search.word || '').replace(/\s/g, '');
+		let content = (search.content || '').trim();
 		let num = Number(search.num) || 0;
 		let type = search.type || '';
-		let data = WordHome.words.filter(w => {
-			return (!word || word.indexOf(w.word) != -1)
-				&& (!num || w.num == num)
-				&& (!type || (type == 'guess' ? w.guess : w.type == type));
+		let filter = Filters[search.filter];
+		let words = WordHome.words;
+		if (WordService.isSound(word)) {
+			words = WordService.findBySound(word);
+		} else if (word) {
+			words = Array.from(new Set(WordService.parse(word).words));
+		}
+		let data = words.filter(w => {
+			return (!num || w.num == num)
+				&& (!type || w.type == type)
+				&& (!filter || filter(w))
+				&& (!content || w.content.indexOf(content) != -1);
 		});
 		callback({ success: true, data: SortUtil.sort(sort, data) });
+	}
+
+	/**
+	 * 是否只有注音符號
+	 */
+	public static isSound(text: string): boolean {
+		return Sound.test((text || '').replace(/\s/g, ''));
+	}
+
+	/**
+	 * 依注音找字，沒有聲調時不分聲調。沒有完全相同的讀音時，列出開頭相同的字
+	 */
+	private static findBySound(sound: string): Word[] {
+		let base = sound.replace(Tones, '');
+		if (base != sound) {
+			// 一聲在字典裡不標聲調
+			let full = sound.replace('ˉ', '');
+			return WordHome.words.filter(w => w.sound == full);
+		}
+		let words = WordHome.words.filter(w => w.sound.replace(Tones, '') == base);
+		return words.length ? words : WordHome.words.filter(w => w.sound.replace(Tones, '').startsWith(base));
 	}
 
 	/**
@@ -84,23 +128,27 @@ export class WordService {
 	public static modify(formData: Word, callback: IAjaxManagerResultCallback) {
 		Asserts.notNull(formData, 'data' + Asserts.NotNullMessage);
 		Asserts.notEmpty(formData.word, 'word' + Asserts.NotEmptyMessage);
-		Asserts.notNull(formData.num, 'num' + Asserts.NotNullMessage);
 		let num = Number(formData.num);
 		if (!(num > 0) || num % 1 != 0) {
 			throw new Error('筆劃必須是大於 0 的整數');
+		}
+		let sound = (formData.sound || '').replace(/\s/g, '').replace('ˉ', '');
+		if (sound && !WordService.isSound(sound)) {
+			throw new Error('讀音只能輸入注音符號');
 		}
 		let old = WordHome.wordMap[formData.word];
 		if (!old) {
 			throw new Error(formData.word + ' not exist;');
 		}
-		if (old.type != formData.type) {
-			old.type = formData.type;
-			delete old.guess;
-		}
-		old.sound = formData.sound;
-		old.content = formData.content;
-		old.num = num;
-		WordHome.buildIndex();
+		WordChanges.modify(old, () => {
+			if (old.type != formData.type || !formData.guess) {
+				old.type = formData.type;
+				delete old.guess;
+			}
+			old.sound = sound;
+			old.content = formData.content;
+			old.num = num;
+		});
 		callback({ success: true });
 	}
 
@@ -109,10 +157,9 @@ export class WordService {
 	public static remove(formData: Word, callback: IAjaxManagerResultCallback) {
 		Asserts.notNull(formData, 'data' + Asserts.NotNullMessage);
 		Asserts.notEmpty(formData.word, 'word' + Asserts.NotEmptyMessage);
-		let index = WordHome.words.indexOf(formData);
-		if (index != -1) {
-			WordHome.words.splice(index, 1);
-			WordHome.buildIndex();
+		let word = WordHome.wordMap[formData.word];
+		if (word) {
+			WordChanges.remove(word);
 		}
 		callback({ success: true });
 	}

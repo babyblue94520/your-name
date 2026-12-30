@@ -1,4 +1,4 @@
-<div class="page">
+<div class="page fixed-page">
   <form class="panel-card" (ngSubmit)="submit()" autocomplete="off">
     <div class="form-row">
       <div class="cui-field">
@@ -17,25 +17,27 @@
     </div>
   </form>
 
-  <p class="hint" *ngIf="results.length == 0">按「看運勢」會列出主運（公司名稱）與總運勢（公司全名），主運的比重較大。</p>
+  <div [appResults]="results">
+    <p class="hint" *ngIf="results.length == 0">按「看運勢」會列出主運（公司名稱）與總運勢（公司全名），主運的比重較大。</p>
 
-  <section class="panel-card" *ngFor="let result of results">
-    <h2>{{result.title}}：{{result.fortune.name}}<app-luck [luck]="result.fortune.luck"></app-luck></h2>
-    <p>
-      {{result.name}}，共 {{result.total}} 劃<ng-container *ngIf="result.total > 80">（以 {{result.fortune.num}} 劃計算）</ng-container>
-      <span class="type-tag" [attr.data-type]="result.fortune.type">{{result.fortune.type}}</span>
-    </p>
-    <p>{{result.fortune.content}}</p>
-  </section>
+    <section class="panel-card" *ngFor="let result of results">
+      <h2>{{result.title}}：{{result.fortune.name}}<app-luck [luck]="result.fortune.luck"></app-luck></h2>
+      <p>
+        {{result.name}}，共 {{result.total}} 劃<ng-container *ngIf="result.total > 80">（以 {{result.fortune.num}} 劃計算）</ng-container>
+        <span class="type-tag" [attr.data-type]="result.fortune.type">{{result.fortune.type}}</span>
+      </p>
+      <p>{{result.fortune.content}}</p>
+    </section>
 
-  <section class="panel-card" *ngIf="words.length > 0">
-    <h2>單字解說</h2>
-    <p>五行順序：
-      <ng-container *ngFor="let word of words;let last = last">
-        <span class="type-tag" [attr.data-type]="word.type">{{word.type || '未收錄'}}</span><span class="guess-note" *ngIf="word.guess">（推定）</span><span *ngIf="!last"> → </span>
-      </ng-container>
-    </p>
-    <p class="hint">筆劃採康熙字典計算。五行依木→火→土→金→水的順序相生較佳。</p>
-    <app-word-card *ngFor="let word of words" [word]="word"></app-word-card>
-  </section>
+    <section class="panel-card" *ngIf="words.length > 0">
+      <h2>單字解說</h2>
+      <p>五行順序：
+        <ng-container *ngFor="let word of words;let last = last">
+          <span class="type-tag" [attr.data-type]="word.type">{{word.type || '未收錄'}}</span><span class="guess-note" *ngIf="word.guess">（推定）</span><span *ngIf="!last"> → </span>
+        </ng-container>
+      </p>
+      <p class="hint">筆劃採康熙字典計算。五行依木→火→土→金→水的順序相生較佳。</p>
+      <app-word-card *ngFor="let word of words" [word]="word"></app-word-card>
+    </section>
+  </div>
 </div>

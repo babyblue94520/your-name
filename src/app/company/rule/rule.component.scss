@@ -1,4 +1,17 @@
+ol,
+ul {
+  padding-left: 1.4em;
+}
+
 li {
-  line-height: 1.5em;
-  padding: 5px;
+  margin-bottom: .4em;
+}
+
+.data-table {
+  margin-bottom: .6em;
+
+  // 公司行號較長，手機上需要換行
+  .suffix {
+    white-space: normal;
+  }
 }

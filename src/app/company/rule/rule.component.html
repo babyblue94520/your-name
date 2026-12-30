@@ -1,21 +1,78 @@
 <div class="page">
-  <h2>規則</h2>
-  <h3>五行相生：木 → 火 → 土 → 金 → 水</h3>
+  <h2>公司好名字規則</h2>
+  <p>取名時可以依序檢查下面幾點。各派說法不同，不必每一點都符合。</p>
+
   <ol>
     <li>
-      找出公司負責人命格缺甚麼五行，例如:命格火比較多，就必須在公司名稱總筆劃運勢為吉，五行為水，或者公司名字內找出五行為水的文字。
+      <h3>公司名稱的總筆劃要吉（主運）</h3>
+      <p>主運是公司自己的名字，例如「中華電信」，影響最大，先選這個。筆劃依康熙字典計算。</p>
     </li>
     <li>
-      公司名稱(主運)指「中華電信」，總運勢(從運)指「中華電信股份有限公司」，主運比重較大。
+      <h3>加上公司行號後，最好也是吉（總運勢）</h3>
+      <p>
+        總運勢是公司全名，例如「中華電信股份有限公司」。<ng-container *ngFor="let suffix of suffixes;let last = last">「{{suffix.name}}」是 {{suffix.total}} 劃{{last ? '' : '，'}}</ng-container>，所以主運是吉，加上後不一定還是吉。
+      </p>
+      <p>不論用哪一種公司行號都吉的筆劃：<strong>{{bestNums.join('、')}}</strong>。</p>
     </li>
     <li>
-      公司名稱內的每個字筆劃，由左至右，盡量由小到大，就像蓋房子一樣，地基才會穩。
+      <h3>字的五行依序相生</h3>
+      <p>
+        由左到右依 木 → 火 → 土 → 金 → 水 → 木 的順序。例如第一個字屬土，第二個字就選屬金的字。
+      </p>
     </li>
     <li>
-      公司名稱內的每個字五行，由左至右，盡量是五行相生。
+      <h3>字的筆劃由少到多</h3>
+      <p>由左到右筆劃漸增，就像蓋房子先打好地基。</p>
     </li>
     <li>
-      最後，事在<strong>「人」</strong>為，好名字只是讓您心情舒爽。
+      <h3>補負責人缺的五行</h3>
+      <p>
+        先用<a [routerLink]="AppRoute.Birth">生辰八字</a>查負責人缺什麼五行，再從總筆劃的五行或字的五行來補。例如缺水，可以選五行屬水的吉數，或在名稱裡用屬水的字。
+      </p>
+    </li>
+    <li>
+      <h3>好念、好記、沒有不好的諧音</h3>
+      <p>客戶每天都會看到、念到。決定前也要先確認名稱沒有被其他公司登記或註冊成商標。</p>
     </li>
   </ol>
+
+  <h2>例子：{{example[0].word}}{{example[1].word}}</h2>
+  <ul>
+    <li>主運：{{example[0].num}}＋{{example[1].num}}＝{{exampleTotal}} 劃，「{{fortune(exampleTotal).name}}」<app-luck [luck]="fortune(exampleTotal).luck"></app-luck></li>
+    <li *ngFor="let suffix of suffixes">
+      加「{{suffix.name}}」：{{exampleTotal}}＋{{suffix.total}}＝{{exampleTotal + suffix.total}} 劃，「{{fortune(exampleTotal + suffix.total).name}}」<app-luck [luck]="fortune(exampleTotal + suffix.total).luck"></app-luck>
+    </li>
+    <li>
+      五行：<ng-container *ngFor="let word of example;let last = last">{{word.word}}<span class="type-tag" [attr.data-type]="word.type">{{word.type}}</span>{{last ? '' : ' → '}}</ng-container>，依序相生
+    </li>
+    <li>筆劃：{{example[0].num}}、{{example[1].num}}，由少到多</li>
+  </ul>
+  <p class="hint">只用來示範算法，不代表名稱可以登記使用。</p>
+
+  <h2>吉的筆劃一覽</h2>
+  <p class="hint">依總筆劃的五行分組。右邊兩欄是加上公司行號後仍然是吉的筆劃。</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>五行</th>
+        <th>主運吉</th>
+        <th class="suffix" *ngFor="let suffix of suffixes">＋{{suffix.name}}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rows">
+        <td class="fit"><span class="type-tag" [attr.data-type]="row.type">{{row.type}}</span></td>
+        <td>{{row.nums.join('、')}}</td>
+        <td *ngFor="let nums of row.suffixNums">{{nums.join('、') || '無'}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>想看每個筆劃的意思，請看<a [routerLink]="AppRoute.Company.Description">筆劃運勢說明</a>。</p>
+
+  <h2>開始取名</h2>
+  <ul>
+    <li>還沒有名稱：到<a [routerLink]="AppRoute.Company.Find">找名字</a>輸入總筆劃，會自動列出筆劃由少到多、五行相生的字。</li>
+    <li>已經有名稱：到<a [routerLink]="AppRoute.Company.Name">名字運勢</a>一次查看主運和總運勢。</li>
+  </ul>
+  <p>最後，事在<strong>人</strong>為，好名字只是讓您心情舒爽。</p>
 </div>

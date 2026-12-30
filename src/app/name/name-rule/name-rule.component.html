@@ -1,0 +1,95 @@
+<div class="page">
+  <h2>姓名學好名字規則</h2>
+  <p>依影響大小排列，前三點就是總分的算法。各派說法不同，不必每一點都符合。</p>
+
+  <ol>
+    <li>
+      <h3>人格要吉（占總分 {{weights['人格']}}%）</h3>
+      <p>人格是姓的最後一個字加名的第一個字，影響一生。所以先決定名的第一個字用幾劃。筆劃依康熙字典計算。</p>
+    </li>
+    <li>
+      <h3>三才要相生（占 {{weights['三才']}}%）</h3>
+      <p>
+        三才是天格、人格、地格的五行。相鄰兩格相生或相同較好，相剋較差。{{threeCount}} 種配置中只有 {{threeLuckCount}} 種是吉，請以<a [routerLink]="AppRoute.Name.Three">三才表</a>為準。
+      </p>
+      <ul>
+        <li>相生：木 → 火 → 土 → 金 → 水 → 木</li>
+        <li>相剋：木剋土、土剋水、水剋火、火剋金、金剋木</li>
+      </ul>
+    </li>
+    <li>
+      <h3>總格、地格、外格避開凶（占 {{weights['總格']}}%、{{weights['地格']}}%、{{weights['外格']}}%）</h3>
+      <p>總格是全部筆劃相加，看中晚年。地格是名的筆劃相加，看青少年。外格看人際與外在環境。</p>
+      <p>天格由姓決定，無法改變，是凶也不用在意，不會單獨計分。</p>
+    </li>
+    <li>
+      <h3>用名字補八字缺的五行（可略過）</h3>
+      <p>先用<a [routerLink]="AppRoute.Birth">生辰八字</a>查缺什麼五行，再選屬那個五行的字。補五行不會影響總分，各派對該補什麼的看法也不同。</p>
+    </li>
+    <li>
+      <h3>意思好、好念、好寫</h3>
+      <ul>
+        <li>連名帶姓念幾次，國語和台語都確認沒有不好的諧音。</li>
+        <li>避開太罕見或筆劃太多的字，有些系統打不出來，孩子學寫也辛苦。</li>
+        <li>看一下字義，也確認沒有和長輩同名。</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2>例子：<ng-container *ngFor="let word of example">{{word.word}}</ng-container></h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>五格</th>
+        <th>算法</th>
+        <th>筆劃</th>
+        <th>吉凶</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let grid of result.grids;let i = index">
+        <td class="fit">{{grid.name}}</td>
+        <td>{{formulas[i]}}</td>
+        <td class="fit">{{grid.total}} <span class="type-tag" [attr.data-type]="grid.type">{{grid.type}}</span></td>
+        <td class="fit"><app-luck [luck]="grid.fortune.luck"></app-luck></td>
+      </tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>三才：天、人、地三格的五行是「{{result.three.type}}」<app-luck [luck]="result.three.luck"></app-luck></li>
+    <li>總分：<strong>{{result.score.total}}</strong>（{{result.score.level.name}}）</li>
+    <li>
+      字的五行：<ng-container *ngFor="let word of example;let last = last">{{word.word}}<span class="type-tag" [attr.data-type]="word.type">{{word.type}}</span>{{last ? '' : '、'}}</ng-container>，八字缺其中一種時就能補到
+    </li>
+  </ul>
+  <p class="hint">
+    這個名字只用來示範算法。同樣的名換了姓，結果就會不同。單名與複姓的算法請看<a [routerLink]="AppRoute.Guide" [queryParams]="{topic: 'terms'}">名詞說明</a>。
+  </p>
+
+  <h2>吉的筆劃一覽</h2>
+  <p class="hint">人格、地格、外格、總格都可以用這張表對照。五行由個位數決定，沒有列出的筆劃是凶。</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>五行</th>
+        <th>吉</th>
+        <th>半吉</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of rows">
+        <td class="fit"><span class="type-tag" [attr.data-type]="row.type">{{row.type}}</span></td>
+        <td>{{row.good.join('、') || '無'}}</td>
+        <td>{{row.normal.join('、') || '無'}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>想看每個筆劃的意思，請看<a [routerLink]="AppRoute.Name.Num">1-81 數吉凶</a>。</p>
+
+  <h2>開始取名</h2>
+  <ul>
+    <li>還沒有名字：到<a [routerLink]="AppRoute.Name.Find">找名字</a>輸入姓，會自動避開凶的筆劃，也能優先列出補五行的字。</li>
+    <li>已經有名字：到<a [routerLink]="AppRoute.Name.Fortune">名字運勢</a>查看總分與詳細說明。</li>
+  </ul>
+  <p>最後，事在<strong>人</strong>為，自己和家人喜歡最重要。</p>
+</div>
