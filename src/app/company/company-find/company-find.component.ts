@@ -1,9 +1,8 @@
-import { Component, ViewChild, ChangeDetectorRef, ChangeDetectionStrategy, ElementRef, AfterContentInit } from '@angular/core';
-import { Cache, Delay } from '@cui/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef } from '@angular/core';
+import { Async, Cache, Delay } from '@cui/core';
+import { CompanyFortune } from 'ts/data/entity/entity';
 import { CompanyFortuneService } from 'ts/service/company-fortune-service';
-import { ShrinkComponent } from 'app/app-common/component/shrink/shrink.component';
 import { FiveTypeWords, Word, WordHome } from 'ts/constant/word';
-
 
 interface Form {
   total: number;
@@ -11,149 +10,109 @@ interface Form {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-company-find',
   templateUrl: './company-find.component.html',
   styleUrls: ['./company-find.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CompanyFindComponent implements AfterContentInit {
+export class CompanyFindComponent {
+  private static readonly maxTotal = 100;
+  public fiveType = ['木', '火', '土', '金', '水'];
+  public counts = [1, 2, 3, 4];
+
   @Cache.session('CompanyFind', {
     total: 29,
     count: 2
   })
   public form: Form;
+  @Cache.session('CompanyFind', false)
+  public showRare: boolean;
 
-  public numGroups = [];
+  public error = '';
+  public fortune: CompanyFortune;
+  public numGroups: number[][] = [];
+  public currentGroup: number[];
+  /** 已選的字 */
+  public name: Word[] = [];
+  /** 目前要選第幾個字，-1 為選擇筆劃組合 */
+  public step = -1;
 
-  public fiveWords: FiveTypeWords;
-  public woodWords: Word[];
-  public fireWords: Word[];
-  public earthWords: Word[];
-  public goldWords: Word[];
-  public waterWords: Word[];
-
-  public currentGroup = [];
-  public firstWord: Word;
-
-  public name: Word[];
-  public nameTypes: string[];
-  public nameWords: Word[][];
-
-  @ViewChild('result')
-  public resultElementRef: ElementRef;
-  @ViewChild('option')
-  public optionElementRef: ElementRef;
-
-  @ViewChild('groupShrink')
-  public groupShrink: ShrinkComponent;
-
-  @ViewChild('firstWordShrink')
-  public firstWordShrink: ShrinkComponent;
-
-  constructor(private changeDetectorRef: ChangeDetectorRef) {
+  constructor(private cdf: ChangeDetectorRef, private elementRef: ElementRef) {
     this.findNumGroup();
   }
 
-  ngAfterContentInit() {
-    new MutationObserver((records: MutationRecord[]) => {
-      this.reOptionHeight();
-    }).observe(this.resultElementRef.nativeElement
-      , {
-        childList: true
-        , characterData: true
-        , subtree: true
-      });
-    this.reOptionHeight();
-  }
-
-  private reOptionHeight() {
-    let windowHeight = window.innerHeight - 76;
-    let resultHeight = this.resultElementRef.nativeElement.clientHeight;
-    this.optionElementRef.nativeElement.style.height = (windowHeight > resultHeight ? windowHeight : resultHeight) + 'px';
-  }
-
-  @Delay(1000)
+  @Delay(400)
   public delayFindNumGroup() {
-    this.changeDetectorRef.markForCheck();
     this.findNumGroup();
+    this.cdf.markForCheck();
   }
 
   /**
    * 找出筆劃字數組合陣列
    */
   public findNumGroup() {
-    this.numGroups = CompanyFortuneService.getNumGroup(this.form.total, this.form.count);
+    let total = Number(this.form.total);
+    let count = Number(this.form.count);
     this.currentGroup = undefined;
-    this.fiveWords = undefined;
-    this.name = undefined;
-    this.nameTypes = undefined;
-    this.nameWords = undefined;
-    if (this.groupShrink) {
-      this.groupShrink.open();
+    this.name = [];
+    this.step = -1;
+    this.numGroups = [];
+    this.fortune = undefined;
+    this.error = '';
+    if (!(total >= 1 && total <= CompanyFindComponent.maxTotal) || total % 1 != 0) {
+      this.error = '請輸入 1 到 ' + CompanyFindComponent.maxTotal + ' 的整數';
+      return;
     }
+    this.fortune = CompanyFortuneService.getFortuneByNum(total);
+    this.numGroups = CompanyFortuneService.getNumGroup(total, count)
+      .filter(group => group.every(num => this.fiveType.some(type => WordHome.getByNum(num)[type].length > 0)));
   }
 
   /**
    * 選擇筆劃字數組合
-   * @param group
    */
-  public selectedGroup(group: number[]) {
-    if (this.currentGroup == group) {
-      return;
-    }
+  public selectGroup(group: number[]) {
     this.currentGroup = group;
-    this.fiveWords = WordHome.wordByNumType[this.currentGroup[0]];
-    this.woodWords = this.fiveWords['木'];
-    this.fireWords = this.fiveWords['火'];
-    this.earthWords = this.fiveWords['土'];
-    this.goldWords = this.fiveWords['金'];
-    this.waterWords = this.fiveWords['水'];
-    this.firstWord = undefined;
-    this.name = undefined;
-    this.nameTypes = undefined;
-    this.nameWords = undefined;
-    if (this.groupShrink) {
-      this.groupShrink.close();
-    }
+    this.name = [];
+    this.goTo(0);
   }
 
   /**
-   * 選擇開頭文字
-   * @param word
+   * 選擇文字，後面已選的字會清除
    */
-  public selectedFirstWord(word: Word) {
-    let nextType = CompanyFortuneService.getNextType(word.type);
-    let nextWords = CompanyFortuneService.getGoodNextWords(this.currentGroup[1], nextType);
-    this.firstWord = word;
-    this.name = [word];
-    this.nameTypes = [word.type, nextType];
-    this.nameWords = [nextWords];
+  public selectWord(word: Word) {
+    this.name = this.name.slice(0, this.step).concat(word);
+    this.goTo(this.step + 1);
   }
 
-
-  /**
-   * 選擇下一個文字
-   * @param word
-   */
-  public selectedNextWord(index: number, word: Word) {
-    this.name.length = index + 1;
-    this.nameTypes.length = index + 2;
-    this.nameWords.length = index + 1;
-    this.name.push(word);
-    if (this.name.length == this.currentGroup.length) {
-      return;
-    }
-    let nextType = CompanyFortuneService.getNextType(word.type);
-    let nextWords = CompanyFortuneService.getGoodNextWords(this.currentGroup[1], nextType);
-    this.nameTypes.push(nextType);
-    this.nameWords.push(nextWords);
+  public goTo(step: number) {
+    this.step = step;
+    this.scrollToStep();
   }
 
-  public getNameByIndex(index: number, word: Word) {
-    let name = '';
-    for (let i = 0; i <= index; i++) {
-      name += this.name[i].word;
+  /** 前一個字相生的五行，第一個字不限制 */
+  public get types(): string[] {
+    return this.step > 0 ? [CompanyFortuneService.getNextType(this.name[this.step - 1].type)] : this.fiveType;
+  }
+
+  public get words(): FiveTypeWords {
+    return WordHome.getByNum(this.currentGroup[this.step]);
+  }
+
+  public get prefix(): string {
+    return this.name.slice(0, Math.max(this.step, 0)).map(w => w.word).join('');
+  }
+
+  public get done(): boolean {
+    return !!this.currentGroup && this.step == this.currentGroup.length;
+  }
+
+  @Async(0)
+  private scrollToStep() {
+    let element = this.elementRef.nativeElement.querySelector('.steps') as HTMLElement;
+    if (element && element.getBoundingClientRect().top < 0) {
+      element.scrollIntoView();
     }
-    return name + word.word;
   }
 }

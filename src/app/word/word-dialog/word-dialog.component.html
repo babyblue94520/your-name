@@ -1,11 +1,11 @@
 <app-dialog [onClose]="cancel" [title]="title" [windowClassName]="'cui-col-xs32-10 cui-col-xs48-8 cui-col-xs64-6'">
   <div class="cui-field">
-    <input type="text" [(ngModel)]="form.word">
+    <input type="text" readonly [(ngModel)]="form.word">
     <label>字</label>
   </div>
   <div class="cui-field">
-    <input type="text" [(ngModel)]="form.num">
-    <label>筆劃</label>
+    <input type="number" min="1" [(ngModel)]="form.num">
+    <label>筆劃（康熙字典）</label>
   </div>
   <div class="cui-field">
     <input type="text" [(ngModel)]="form.sound">
@@ -13,7 +13,7 @@
   </div>
   <div class="cui-field">
     <select [(ngModel)]="form.type" notTranslate>
-      <option value="">請選擇</option>
+      <option value="">未收錄</option>
       <option value="金">金</option>
       <option value="木">木</option>
       <option value="水">水</option>

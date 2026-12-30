@@ -1,237 +1,157 @@
-import { Component, ChangeDetectorRef, ElementRef, AfterContentInit, ViewChild } from '@angular/core';
-import { Delay, Cache } from '@cui/core';
-import { NameFortune, NameNumFortune, NameFortuneOther, NameFortuneSick } from 'ts/data/entity/entity';
-import { NameFortuneService, NameNumFortunesMap, TypeNums, NameFortuneBasicsMap, NameFortuneSuccessMap, NameFortuneSocialityMap, NameFortuneSickMap } from 'ts/service/name-fortune-service';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef } from '@angular/core';
+import { Async, Cache, Delay } from '@cui/core';
+import { NameFortune } from 'ts/data/entity/entity';
+import { NameFortuneService, NameResult } from 'ts/service/name-fortune-service';
 import { WordService } from 'ts/service/word-service';
-import { Word, FiveTypeWords } from 'ts/constant/word';
+import { FiveTypeWords, Word, WordHome } from 'ts/constant/word';
+import { LuckUtil } from 'ts/util/luck-util';
+
+interface ThreeOption {
+  fortune: NameFortune;
+  /** 第一個字可用筆劃 */
+  nums: number[];
+}
+
+interface NumGroup {
+  num: number;
+  words: FiveTypeWords;
+}
+
+/** 選字步驟 */
+enum Step {
+  Three = 1
+  , First
+  , Second
+  , Done
+}
 
 @Component({
+  standalone: false,
   selector: 'app-name-find',
   templateUrl: './name-find.component.html',
-  styleUrls: ['./name-find.component.scss']
+  styleUrls: ['./name-find.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NameFindComponent implements AfterContentInit {
+export class NameFindComponent {
+  public Step = Step;
   public fiveType = ['木', '火', '土', '金', '水', '?'];
-  public nameFortune: NameNumFortune[] = [];
-  @Cache.local('NameFind', undefined)
-  public startNameWords: Word[] = [];
+
   @Cache.local('NameFind', '吳')
-  public startName;
-  public fortunes: NameFortune[];
-  @Cache.local('NameFind', undefined)
-  public currentFortune: NameFortune;
-  @Cache.local('NameFind', undefined)
-  public currentFortuneBasic: NameFortuneOther;
-  @Cache.local('NameFind', undefined)
-  public currentFortuneSuccess: NameFortuneOther;
-  @Cache.local('NameFind', undefined)
-  public currentFortuneSociality: NameFortuneOther;
-  @Cache.local('NameFind', undefined)
-  public currentFortuneSick: NameFortuneSick;
+  public startName: string;
+  @Cache.local('NameFind', false)
+  public showRare: boolean;
+  /** 顯示吉以外的三才配置 */
+  @Cache.local('NameFind', false)
+  public showAll: boolean;
 
-
-  @Cache.local('NameFind', undefined)
-  public firstNums: Number[];
-  @Cache.local('NameFind', undefined)
-  public secondNums: Number[];
-  @Cache.local('NameFind', undefined)
-  public firstWords: FiveTypeWords[];
-  @Cache.local('NameFind', undefined)
-  public secondWords: FiveTypeWords[];
-  @Cache.local('NameFind', undefined)
+  public error = '';
+  public step = Step.Three;
+  public startNameWords: Word[] = [];
+  public options: ThreeOption[] = [];
+  public current: ThreeOption;
+  public firstGroups: NumGroup[] = [];
+  public secondGroups: NumGroup[] = [];
   public firstWord: Word;
-  @Cache.local('NameFind', undefined)
   public secondWord: Word;
-  @ViewChild('result')
-  public resultElementRef: ElementRef;
-  @ViewChild('option')
-  public optionElementRef: ElementRef;
+  public result: NameResult;
 
-  private luckFilter = [
-    '吉'
-    , '半吉'
-  ];
-
-  constructor(private cdf: ChangeDetectorRef) {
+  constructor(private cdf: ChangeDetectorRef, private elementRef: ElementRef) {
     this.findFortunes();
   }
 
-  ngAfterContentInit() {
-    new MutationObserver((records: MutationRecord[]) => {
-      this.reOptionHeight();
-    }).observe(this.resultElementRef.nativeElement
-      , {
-        childList: true
-        , characterData: true
-        , subtree: true
-      });
-    this.reOptionHeight();
-  }
-
-  private reOptionHeight() {
-    let windowHeight = window.innerHeight - 76;
-    let resultHeight = this.resultElementRef.nativeElement.clientHeight;
-    this.optionElementRef.nativeElement.style.height = (windowHeight > resultHeight ? windowHeight : resultHeight) + 'px';
-  }
-
-  @Delay(1000)
+  @Delay(400)
   public delayFindFortunes() {
     this.findFortunes();
+    this.cdf.markForCheck();
   }
 
   /**
-   * 搜尋3才配置
+   * 搜尋三才配置
    */
   public findFortunes() {
-    this.cdf.markForCheck();
-    if (!this.startName) {
-      this.fortunes = undefined;
-      this.currentFortune = undefined;
-      this.currentFortuneBasic = undefined;
-      this.currentFortuneSuccess = undefined;
-      this.currentFortuneSociality = undefined;
-      this.currentFortuneSick = undefined;
-      this.nameFortune = [];
-      this.startNameWords = [];
-      this.firstNums = undefined;
-      this.secondNums = undefined;
-      this.firstWords = undefined;
-      this.secondWords = undefined;
-      this.firstWord = undefined;
-      this.secondWord = undefined;
+    let parsed = WordService.parse(this.startName);
+    this.options = [];
+    this.startNameWords = [];
+    this.error = '';
+    this.selectThree(undefined);
+    if (parsed.missing.length > 0) {
+      this.error = WordService.missingMessage(parsed.missing);
       return;
     }
-    WordService.find(this.startName, (result) => {
-      if (!result.success) {
-        alert(result.message);
-      }
-      let count;
-      let ws = result.data;
-      this.startNameWords = ws;
-      if (ws.length > 1) {
-        // 複數姓
-        if (!ws[0]) {
-          alert(this.startName[0] + ' 找不到');
-        }
-        if (!ws[1]) {
-          alert(this.startName[1] + ' 找不到');
-        }
-        count = ws[0].num + ws[1].num;
-      } else {
-        // 單數姓
-        if (!ws[0]) {
-          alert(this.startName[0] + ' 找不到');
-        }
-        count = 1 + ws[0].num;
-      }
-      // 天格
-      this.nameFortune[0] = NameNumFortunesMap[count];
-      //
-      NameFortuneService.findByNum(count, (result2) => {
-        if (result2.success) {
-          this.fortunes = result2.data;
-        } else {
-          alert(result2.message);
-        }
+    if (parsed.words.length > 2) {
+      this.error = '姓最多兩個字';
+      return;
+    }
+    if (parsed.words.length == 0) {
+      return;
+    }
+    this.startNameWords = parsed.words;
+    NameFortuneService.findByNum(NameFortuneService.getSkyNum(parsed.words), (result) => {
+      this.options = result.data.map(f => {
+        return { fortune: f, nums: NameFortuneService.getFirstNums(parsed.words, f.type) };
       });
     });
+  }
+
+  /**
+   * 顯示的三才配置，預設只留下吉且有筆劃可以搭配的
+   */
+  public get visibleOptions(): ThreeOption[] {
+    return this.showAll ? this.options : this.options.filter(o => o.nums.length > 0 && LuckUtil.level(o.fortune.luck) == 'good');
   }
 
   /**
    * 選取三才配置
-   * @param fortune
    */
-  public selectedFortune(fortune: NameFortune) {
-    this.currentFortune = fortune;
-    let subType = fortune.type.substring(1);
-    this.currentFortuneBasic = NameFortuneBasicsMap[subType];
-    this.currentFortuneSuccess = NameFortuneSuccessMap[subType];
-    this.currentFortuneSociality = NameFortuneSocialityMap[subType];
-    this.currentFortuneSick = NameFortuneSickMap[fortune.type];
-    this.firstNums = undefined;
-    this.secondNums = undefined;
-    this.firstWords = undefined;
-    this.secondWords = undefined;
+  public selectThree(option: ThreeOption) {
+    this.current = option;
     this.firstWord = undefined;
     this.secondWord = undefined;
-    this.nameFortune.splice(1);
-    let nums = TypeNums[this.currentFortune.type[1]];
-    let last = (this.startNameWords.length > 1 ? this.startNameWords[1].num : this.startNameWords[0].num);
-    this.firstNums = [];
-    let c;
-    for (let i = 1; i < 34; i++) {
-      c = (i + last) % 10;
-      if (nums.indexOf(c) != -1) {
-        let luck = NameNumFortunesMap[i + last].luck;
-        if (this.luckFilter.indexOf(luck) != -1) {
-          this.firstNums.push(i);
-        }
-      }
-    }
-    WordService.findNumType(this.firstNums, (result) => {
-      this.firstWords = result.data;
-    });
+    this.secondGroups = [];
+    this.result = undefined;
+    this.firstGroups = option ? this.buildGroups(option.nums) : [];
+    this.goTo(option ? Step.First : Step.Three);
   }
 
-  public selectedFirstWord(word: Word) {
+  public selectFirst(word: Word) {
     this.firstWord = word;
-    this.countNameFortune();
-
-    let nums = TypeNums[this.currentFortune.type[2]];
-    let last = this.firstWord.num;
-    this.secondNums = [];
     this.secondWord = undefined;
-    let c;
-    for (let i = 1; i < 31; i++) {
-      c = (i + last) % 10;
-      if (nums.indexOf(c) != -1) {
-        let luck = NameNumFortunesMap[i + last].luck;
-        if (this.luckFilter.indexOf(luck) != -1) {
-          luck = NameNumFortunesMap[i + (this.startNameWords.length > 1 ? this.startNameWords[0].num : 1)].luck;
-          if (this.luckFilter.indexOf(luck) != -1) {
-            let count = 0;
-            this.startNameWords.forEach(w => {
-              count += w.num;
-            });
-            count += last;
-            count += i;
-            luck = NameNumFortunesMap[count].luck;
-            if (this.luckFilter.indexOf(luck) != -1) {
-              this.secondNums.push(i);
-            }
-          }
-        }
-      }
-    }
-    WordService.findNumType(this.secondNums, (result) => {
-      this.secondWords = result.data;
-    });
+    this.result = undefined;
+    this.secondGroups = this.buildGroups(NameFortuneService.getSecondNums(this.startNameWords, word.num, this.current.fortune.type));
+    this.goTo(Step.Second);
   }
 
-
-  public selectedSecondWord(word: Word) {
+  public selectSecond(word: Word) {
     this.secondWord = word;
-    this.countNameFortune();
+    this.result = NameFortuneService.calculate(this.startNameWords, [this.firstWord, word]);
+    this.goTo(Step.Done);
   }
 
-  private countNameFortune() {
+  /**
+   * 切換步驟，並捲動到最上方讓使用者看到下一步
+   */
+  public goTo(step: Step) {
+    this.step = step;
+    if (step != Step.Three || this.current) {
+      this.scrollToStep();
+    }
+  }
 
-    let num = this.firstWord.num;
-    let num2 = this.secondWord ? this.secondWord.num : 1;
-    // 人格
-    this.nameFortune[1] = NameNumFortunesMap[num + (this.startNameWords.length > 1 ? this.startNameWords[1].num : this.startNameWords[0].num)];
-    // 地格
-    this.nameFortune[2] = NameNumFortunesMap[num + num2];
-    // 外格
-    this.nameFortune[3] = NameNumFortunesMap[num2 + (this.startNameWords.length > 1 ? this.startNameWords[0].num : 1)];
-    // 總格
-    let count = 0;
-    this.startNameWords.forEach(w => {
-      count += w.num;
-    });
-    count += num;
-    count += (this.secondWord ? this.secondWord.num : 0);
-    this.nameFortune[4] = NameNumFortunesMap[count];
+  public trackGroup(index: number, group: NumGroup) {
+    return group.num;
+  }
+
+  @Async(0)
+  private scrollToStep() {
+    let element = this.elementRef.nativeElement.querySelector('.steps') as HTMLElement;
+    if (element && element.getBoundingClientRect().top < 0) {
+      element.scrollIntoView();
+    }
+  }
+
+  private buildGroups(nums: number[]): NumGroup[] {
+    return nums.map(num => {
+      return { num: num, words: WordHome.getByNum(num) };
+    }).filter(g => this.fiveType.some(type => g.words[type].length > 0));
   }
 }
-

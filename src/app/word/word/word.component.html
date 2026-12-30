@@ -1,49 +1,33 @@
-<app-shrink [isOpen]="true">
+<form class="panel-card" (ngSubmit)="search()" autocomplete="off">
   <div class="cui-row">
     <div class="cui-field cui-col-xs32-4">
-      <input type="text" [(ngModel)]="searchForm.word">
-      <label>字</label>
+      <input type="text" id="search-word" name="word" [(ngModel)]="searchForm.word">
+      <label for="search-word">字（可輸入多個）</label>
     </div>
     <div class="cui-field cui-col-xs32-4">
-      <input type="text" [(ngModel)]="searchForm.num">
-      <label>筆劃</label>
+      <input type="number" id="search-num" name="num" min="1" [(ngModel)]="searchForm.num">
+      <label for="search-num">筆劃（康熙字典）</label>
     </div>
     <div class="cui-field cui-col-xs32-4">
-      <select [(ngModel)]="searchForm.type" notTranslate>
-        <option value="">請選擇</option>
+      <select id="search-type" name="type" [(ngModel)]="searchForm.type" (ngModelChange)="search()" notTranslate>
+        <option value="">全部</option>
         <option value="金">金</option>
         <option value="木">木</option>
         <option value="水">水</option>
         <option value="火">火</option>
         <option value="土">土</option>
+        <option value="guess">推定</option>
       </select>
-      <label>五行</label>
+      <label for="search-type">五行</label>
     </div>
   </div>
   <div class="cui-button-row center">
-    <button class="cui-button" (click)="search()">查詢</button>
-    <button class="cui-button bg-accent" (click)="clean()">清除</button>
-    <button class="cui-button bg-dark" (click)="download()">下載</button>
+    <button type="submit" class="cui-button">查詢</button>
+    <button type="button" class="cui-button bg-dark" (click)="clean()">清除</button>
+    <button type="button" class="cui-button bg-dark" (click)="download()">下載字典</button>
+    <button type="button" class="cui-button bg-dark" (click)="downloadExtra()">下載補充字典</button>
   </div>
-</app-shrink>
+  <p class="hint">修改與刪除只在目前頁面有效，重新整理就會還原。要保留時請下載字典，再取代專案 assets/js 裡的 words.js 或 words-extra.js。</p>
+</form>
 <div class="view-content" [appInitElement]="grid.getElement()"></div>
-<!-- <ng-container *ngFor="let word of words">
-   <ng-container *ngIf="show(word)"> 
-  <div class="cui-field cui-col-xs32-3">
-    <input value="text" readonly [value]="word.word">
-  </div>
-  <div class="cui-field cui-col-xs32-3">
-    <input value="text" [(ngModel)]="word.type">
-  </div>
-  <div class="cui-field cui-col-xs32-3">
-    <input value="text" [(ngModel)]="word.num">
-  </div>
-  <div class="cui-field cui-col-xs32-3">
-    <input value="text" [(ngModel)]="word.sound">
-  </div>
-  <div class="cui-field">
-    <textarea type="text" [(ngModel)]="word.content" rows="20"></textarea>
-  </div> 
-  </ng-container>
-</ng-container> -->
 <app-word-dialog [onComplete]="onComplete"></app-word-dialog>

@@ -1,0 +1,15 @@
+<div class="word-card" *ngIf="word">
+  <div class="character">{{word.word}}</div>
+  <div class="detail">
+    <div class="tags">
+      <span class="sound">{{word.sound || '讀音不詳'}}</span>
+      <span>{{word.num}} 劃</span>
+      <span class="type-tag" [attr.data-type]="word.type">{{word.type || '五行未收錄'}}</span>
+      <span class="guess-note" *ngIf="word.guess" title="依部首、聲母或部件推定，沒有其他資料佐證">五行為推定</span>
+    </div>
+    <div class="content" [class.fold]="foldable && !opened">{{word.content || '字義未收錄'}}</div>
+    <button type="button" class="text-button" *ngIf="foldable" [attr.aria-expanded]="opened" (click)="toggle()">
+      {{opened ? '收合' : '看完整字義'}}
+    </button>
+  </div>
+</div>

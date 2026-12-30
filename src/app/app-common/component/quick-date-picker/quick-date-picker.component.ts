@@ -17,6 +17,7 @@ enum QuickDatePickerType {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-quick-date-picker',
   templateUrl: './quick-date-picker.component.html',
   styleUrls: ['./quick-date-picker.component.scss'],

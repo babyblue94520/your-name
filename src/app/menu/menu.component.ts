@@ -11,7 +11,7 @@ import { Cache, CUI, Async } from '@cui/core';
 import { BasicComponent } from 'app/basic-component';
 import { MenuRoutes } from 'ts/data/word/routes';
 import { AuthRoute } from 'ts/data/entity/entity';
-import { Router, RouterEvent, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 
 
 interface RouteMap {
@@ -19,6 +19,7 @@ interface RouteMap {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-menu',
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss'],
@@ -47,7 +48,7 @@ export class MenuComponent extends BasicComponent implements AfterViewInit {
   constructor(private cdf: ChangeDetectorRef, private router: Router) {
     super();
     // 路由切換
-    router.events.subscribe((e: RouterEvent) => {
+    router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         if (window.innerWidth < 996) {
           this.close();
@@ -100,7 +101,7 @@ export class MenuComponent extends BasicComponent implements AfterViewInit {
       this.routes[route.id] = route;
       old = oldRoutes[route.id];
       parentId = route.parentId;
-      route.active = old ? old.active : false;
+      route.active = old && old.active !== undefined ? old.active : true;
       if (parentId != 0) {
         if (!this.childs[parentId]) {
           this.childs[parentId] = [];

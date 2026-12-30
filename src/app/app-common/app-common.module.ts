@@ -5,6 +5,7 @@ import { DatePickerDirective } from './directive/date-picker/date-picker.directi
 import { DatePipe } from './pipe/date/date.pipe';
 import { DialogComponent } from './component/dialog/dialog.component';
 import { InitElementDirective } from './directive/init-element/init-element.directive';
+import { LuckComponent } from './component/luck/luck.component';
 import { MoneyPipe } from './pipe/money/money.pipe';
 import { NgModule } from '@angular/core';
 import { QuickDatePickerComponent } from './component/quick-date-picker/quick-date-picker.component';
@@ -14,6 +15,8 @@ import { ScrollTopComponent } from './component/scroll-top/scroll-top.component'
 import { ShrinkComponent } from './component/shrink/shrink.component';
 import { TabComponent } from './component/tabs/tab/tab.component';
 import { TabGroupComponent } from './component/tabs/tab-group/tab-group.component';
+import { WordCardComponent } from './component/word-card/word-card.component';
+import { WordPickerComponent } from './component/word-picker/word-picker.component';
 
 
 @NgModule({
@@ -35,6 +38,9 @@ import { TabGroupComponent } from './component/tabs/tab-group/tab-group.componen
     QuickDatePickerComponent,
     TabComponent,
     TabGroupComponent,
+    LuckComponent,
+    WordCardComponent,
+    WordPickerComponent,
   ],
   exports: [
     AccordionComponent,
@@ -50,6 +56,9 @@ import { TabGroupComponent } from './component/tabs/tab-group/tab-group.componen
     QuickDatePickerComponent,
     TabComponent,
     TabGroupComponent,
+    LuckComponent,
+    WordCardComponent,
+    WordPickerComponent,
   ]
 })
 export class AppCommonModule { }

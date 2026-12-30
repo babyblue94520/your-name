@@ -9,6 +9,7 @@ import {
  * 滾動到最上面按鈕
  */
 @Component({
+  standalone: false,
   selector: 'app-scroll-top',
   templateUrl: './scroll-top.component.html',
   styleUrls: ['./scroll-top.component.scss'],

@@ -37,7 +37,7 @@
 }
 
 
-@media screen and(min-width:996px) {
+@media screen and (min-width:996px) {
   router-outlet~* {
     @include animation(main-loading .3s ease-in-out);
   }

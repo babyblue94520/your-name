@@ -11,12 +11,12 @@ export class CompanyFortuneService {
 	}
 
 	/**
-	 * 找出筆劃運勢
-	 * @param {Integer} num 文字
+	 * 找出筆劃運勢，超過 80 則從 1 開始循環
+	 * @param {Integer} num 筆劃
 	 * @return {Object} fortune Object
 	 */
 	public static getFortuneByNum(num): CompanyFortune {
-		return CompanyFortunes[num - 1];
+		return CompanyFortunes[(num - 1) % 80];
 	}
 
 	/**
@@ -25,10 +25,6 @@ export class CompanyFortuneService {
 	 * @param count
 	 */
 	public static getNumGroup(total: number, count: number): number[][] {
-		if (count <= 0) {
-			alert('至少一個字！');
-			return;
-		}
 		if (count == 1) {
 			return [[total]];
 		}
@@ -54,7 +50,7 @@ export class CompanyFortuneService {
 	 * @param type 屬性
 	 */
 	public static getGoodNextWords(num, type): Word[] {
-		return WordHome.wordByNumType[num][type] || [];
+		return WordHome.getByNum(num)[type] || [];
 	}
 
 	/**

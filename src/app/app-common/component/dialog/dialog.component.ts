@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
-  ComponentFactoryResolver,
   Injector,
   Input,
   OnDestroy,
@@ -16,6 +15,7 @@ import { DomPortalOutlet, TemplatePortal } from '@angular/cdk/portal';
 
 
 @Component({
+  standalone: false,
   selector: 'app-dialog',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss'],
@@ -53,7 +53,6 @@ export class DialogComponent implements OnDestroy {
 
   constructor(
     private cdf: ChangeDetectorRef,
-    private componentFactoryResolver: ComponentFactoryResolver,
     private injector: Injector,
     private viewContainerRef: ViewContainerRef
   ) {
@@ -97,7 +96,6 @@ export class DialogComponent implements OnDestroy {
 
     let wrapper = this.overlay.getElement();
     this.outlet = new DomPortalOutlet(wrapper
-      , this.componentFactoryResolver
       , this.injector.get<ApplicationRef>(ApplicationRef)
       , this.injector
     );

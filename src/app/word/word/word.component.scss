@@ -1,0 +1,9 @@
+// grid 由程式產生，沒有元件的樣式屬性，需要 ::ng-deep
+:host ::ng-deep .view-content td:last-child * {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.panel-card {
+  margin: 1em;
+}

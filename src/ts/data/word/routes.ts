@@ -59,7 +59,7 @@ export const MenuRoutes: AuthRoute[] = [
     },
     {
         id: 8,
-        className: 'flaticon-user',
+        className: 'flaticon-file',
         name: '字典維護',
         sort: 4,
         parentId: 0,

@@ -10,6 +10,7 @@ import { AuthRoute } from 'ts/data/entity/entity';
 
 
 @Component({
+  standalone: false,
   selector: 'app-accordion',
   templateUrl: './accordion.component.html',
   styleUrls: ['./accordion.component.scss'],

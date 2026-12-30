@@ -53,7 +53,7 @@ export abstract class DomUtil {
 
     public static copyText(text: string) {
         if (text) {
-            var callback = (e) => {
+            let callback = (e) => {
                 e.clipboardData.setData('text/plain', text);
                 e.preventDefault();
             };
@@ -67,12 +67,12 @@ export abstract class DomUtil {
      * 監聽貼上事件
      */
     public static addPasteListener(callback: PasteCallback): Function {
-        var getText = (e: ClipboardEvent) => {
+        let getText = (e: ClipboardEvent) => {
             let element = document.activeElement as HTMLInputElement;
             if ((element.tagName == 'INPUT' || element.tagName == 'TEXTAREA') && !element.readOnly && !element.disabled) {
                 return;
             }
-            var clipboardData, pastedData;
+            let clipboardData, pastedData;
             e.stopPropagation();
             e.preventDefault();
             clipboardData = e.clipboardData;
@@ -85,7 +85,7 @@ export abstract class DomUtil {
 
     /**
      * 移除貼上監聽事件
-     * @param fn 
+     * @param fn
      */
     public static removePasteListener(fn: any) {
         document.removeEventListener('paste', fn);

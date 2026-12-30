@@ -10,6 +10,7 @@ import { CUI } from '@cui/core';
 
 
 @Component({
+  standalone: false,
   selector: 'app-tab',
   templateUrl: './tab.component.html',
   styleUrls: ['./tab.component.scss'],

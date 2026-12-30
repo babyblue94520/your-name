@@ -1,15 +1,10 @@
+@use 'sass:math';
 @import "base/function";
 
 .cui-row {
   float: left;
   width: 100%;
   word-break: break-word;
-}
-
-.cui-col-xs32-*,
-.cui-col-xs48-*,
-.cui-col-xs64-* {
-  float: left;
 }
 
 @for $i from 0 to 13 {
@@ -38,16 +33,16 @@
 
   @else {
     .cui-col-xs32-#{$i} {
-      width: (floor(1000*$i)/120)*1%;
+      width: math.div(math.floor(1000*$i), 120)*1%;
     }
 
     .cui-col-xs32-offset-#{$i} {
-      margin-left: (floor(1000*$i)/120)*1%;
+      margin-left: math.div(math.floor(1000*$i), 120)*1%;
     }
   }
 }
 
-@media screen and(min-width:480px) {
+@media screen and (min-width:480px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-xs48-#{$i} {
@@ -61,17 +56,17 @@
 
     @else {
       .cui-col-xs48-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-xs48-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }
 }
 
-@media screen and(min-width:640px) {
+@media screen and (min-width:640px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-xs64-#{$i} {
@@ -85,17 +80,17 @@
 
     @else {
       .cui-col-xs64-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-xs64-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }
 }
 
-@media screen and(min-width:768px) {
+@media screen and (min-width:768px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-sm-#{$i} {
@@ -109,17 +104,17 @@
 
     @else {
       .cui-col-sm-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-sm-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }
 }
 
-@media screen and(min-width:996px) {
+@media screen and (min-width:996px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-md-#{$i} {
@@ -133,17 +128,17 @@
 
     @else {
       .cui-col-md-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-md-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }
 }
 
-@media screen and(min-width:1200px) {
+@media screen and (min-width:1200px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-lg-#{$i} {
@@ -157,17 +152,17 @@
 
     @else {
       .cui-col-lg-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-lg-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }
 }
 
-@media screen and(min-width:1500px) {
+@media screen and (min-width:1500px) {
   @for $i from 0 to 13 {
     @if $i==0 {
       .cui-col-slg-#{$i} {
@@ -181,11 +176,11 @@
 
     @else {
       .cui-col-slg-#{$i} {
-        width: (floor(1000*$i)/120)*1%;
+        width: math.div(math.floor(1000*$i), 120)*1%;
       }
 
       .cui-col-slg-offset-#{$i} {
-        margin-left: (floor(1000*$i)/120)*1%;
+        margin-left: math.div(math.floor(1000*$i), 120)*1%;
       }
     }
   }

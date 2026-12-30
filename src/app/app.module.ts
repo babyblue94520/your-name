@@ -4,11 +4,10 @@ import { BrowserModule } from '@angular/platform-browser';
 import {
   RouterModule,
   Routes,
-  RouterEvent,
   Router,
   NavigationEnd,
 } from '@angular/router';
-import { NgModule } from '@angular/core';
+import { NgModule, provideZoneChangeDetection } from '@angular/core';
 import { NotFoundComponent } from './error/not-found/not-found.component';
 import { IndexComponent } from './index/index.component';
 import { AppRouteName } from 'ts/ng/router/app';
@@ -20,6 +19,18 @@ import { CompanyModule } from './company/company.module';
 import { MenuRoutes } from 'ts/data/word/routes';
 import { WordModule } from './word/word.module';
 import { NameModule } from './name/name.module';
+
+const routes: Routes = [
+  { path: '', redirectTo: AppRouteName.Index, pathMatch: 'full' },
+  { path: AppRouteName.Index, component: IndexComponent },
+  { path: AppRouteName.Company, children: CompanyModule.routes },
+  { path: AppRouteName.Name, children: NameModule.routes },
+  { path: AppRouteName.Word, children: WordModule.routes },
+  /**
+   * NotFound
+   */
+  { path: '**', component: NotFoundComponent },
+];
 
 @NgModule({
   declarations: [
@@ -33,36 +44,26 @@ import { NameModule } from './name/name.module';
   ],
   imports: [
     BrowserModule
-    , RouterModule.forRoot(AppModule.routes, { useHash: true })
+    , RouterModule.forRoot(routes, { useHash: true })
     , AppCommonModule
     , CompanyModule
     , NameModule
     , WordModule
   ],
-  providers: [],
+  providers: [provideZoneChangeDetection()],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  public static routes: Routes = [
-    { path: '', redirectTo: AppRouteName.Index, pathMatch: 'full' },
-    { path: AppRouteName.Index, component: IndexComponent },
-    { path: AppRouteName.Company, children: CompanyModule.routes },
-    { path: AppRouteName.Name, children: NameModule.routes },
-    { path: AppRouteName.Word, children: WordModule.routes },
-    /**
-     * NotFound
-     */
-    { path: '**', component: NotFoundComponent },
-  ];
-
   constructor(private router: Router) {
 
     Global.routeName = {};
-    for (let i in MenuRoutes) {
-      Global.routeName[MenuRoutes[i].path.join('/')] = MenuRoutes[i].name;
-    }
+    MenuRoutes.forEach(route => {
+      // 公司與姓名學有同名的功能，標題加上所屬分類
+      let parent = MenuRoutes.filter(r => r.id == route.parentId)[0];
+      Global.routeName[route.path.join('/')] = (parent ? parent.name + '－' : '') + route.name;
+    });
     // 路由切換遮罩
-    router.events.subscribe((e: RouterEvent) => {
+    router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         Global.currentRouteName = Global.routeName[e.url] || '';
       }

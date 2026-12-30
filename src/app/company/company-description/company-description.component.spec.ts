@@ -1,4 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { CompanyModule } from 'app/company/company.module';
 
 import { CompanyDescriptionComponent } from './company-description.component';
 
@@ -6,12 +8,12 @@ describe('CompanyDescriptionComponent', () => {
   let component: CompanyDescriptionComponent;
   let fixture: ComponentFixture<CompanyDescriptionComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ CompanyDescriptionComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CompanyModule],
+      providers: [provideRouter([])]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CompanyDescriptionComponent);

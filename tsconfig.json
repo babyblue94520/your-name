@@ -1,36 +1,39 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "outDir": "./dist/out-tsc",
+    "outDir": "./out-tsc",
+    "strict": false,
     "sourceMap": true,
     "declaration": false,
-    "module": "es2015",
-    "moduleResolution": "node",
-    "emitDecoratorMetadata": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
-    "target": "es5",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
+    "useDefineForClassFields": false,
+    "importHelpers": true,
+    "skipLibCheck": true,
+    "target": "ES2022",
     "lib": [
-      "es2017",
-      "dom"
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
     ],
-    "baseUrl": "src/",
     "paths": {
       "@cui/core": [
-        "ts/lib/cui/core"
+        "./src/ts/lib/cui/core"
       ],
       "@environment": [
-        "environments/environment"
+        "./src/environments/environment"
+      ],
+      "app/*": [
+        "./src/app/*"
+      ],
+      "ts/*": [
+        "./src/ts/*"
       ]
-    },
-    "plugins": [{
-        "name": "@angular/language-service"
-      },
-      {
-        "name": "tslint-language-service"
-      }
-    ]
+    }
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false,
+    "strictInjectionParameters": true
   }
 }

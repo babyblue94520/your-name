@@ -7,6 +7,7 @@ import {
 import { CUI } from '@cui/core';
 
 @Directive({
+  standalone: false,
   selector: '[appInitElement]'
 })
 export class InitElementDirective implements OnDestroy {

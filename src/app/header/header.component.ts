@@ -10,10 +10,11 @@ import { Async, CUI, Delay } from '@cui/core';
 import { BasicComponent } from 'app/basic-component';
 import { MainHeaderHeightNode, MainMenuWidthNode } from 'ts/data/node/common';
 import { MenuComponent } from '../menu/menu.component';
-import { NavigationEnd, Router, RouterEvent } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 
 
 @Component({
+  standalone: false,
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
@@ -35,7 +36,7 @@ export class HeaderComponent extends BasicComponent implements AfterViewInit {
   constructor(private cdf: ChangeDetectorRef, private router: Router) {
     super();
     // 路由切換
-    router.events.subscribe((e: RouterEvent) => {
+    router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         this.cdf.markForCheck();
       }
@@ -88,9 +89,12 @@ export class HeaderComponent extends BasicComponent implements AfterViewInit {
   }
 
   /**
-   * input or textarea focused 隱藏header
+   * input or textarea focused 隱藏header，只有小螢幕需要讓出空間
    */
   private focus(e: Event) {
+    if (window.innerWidth >= 996) {
+      return;
+    }
     if (this.focusElement) {
       this.focusElement.removeEventListener('blur', this.show);
     }

@@ -1,13 +1,15 @@
 import { AjaxUtil } from '@cui/core';
 import { BasicComponent } from 'app/basic-component';
 import { BasicState } from 'ts/constant/basic-state';
-import { Component, Input, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, ViewChild } from '@angular/core';
 import { CUI, IAjaxManagerResult } from '@cui/core';
 import { DialogComponent } from 'app/app-common/component/dialog/dialog.component';
 import { WordService } from 'ts/service/word-service';
 import { Word } from 'ts/constant/word';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-word-dialog',
   templateUrl: './word-dialog.component.html',
   styleUrls: ['./word-dialog.component.scss']

@@ -1,0 +1,29 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -.4em;
+}
+
+.link {
+  flex: 1 1 40%;
+  min-width: 15em;
+  margin: .4em;
+  padding: 1em;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  color: inherit;
+
+  &:hover {
+    border-color: #d81648;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: .3em;
+    color: #d81648;
+  }
+
+  span {
+    line-height: 1.6;
+  }
+}

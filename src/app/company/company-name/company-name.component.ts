@@ -3,14 +3,23 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CompanyFortune } from 'ts/data/entity/entity';
 import { CompanyFortuneService } from 'ts/service/company-fortune-service';
 import { Word } from 'ts/constant/word';
-import { WordService } from 'ts/service/word-service';
+import { WordParseResult, WordService } from 'ts/service/word-service';
 
 interface Form {
   name1: string;
   name2: string;
 }
 
+interface Result {
+  title: string;
+  name: string;
+  /** 實際筆劃 */
+  total: number;
+  fortune: CompanyFortune;
+}
+
 @Component({
+  standalone: false,
   selector: 'app-company-name',
   templateUrl: './company-name.component.html',
   styleUrls: ['./company-name.component.scss'],
@@ -23,41 +32,44 @@ export class CompanyNameComponent {
   })
   public form: Form;
 
-  public words: Word[];
-  public fortune1: CompanyFortune;
-  public fortune2: CompanyFortune;
-  public total1;
-  public total2;
-  public type: string;
+  public error1 = '';
+  public error2 = '';
+  public words: Word[] = [];
+  public results: Result[] = [];
 
   constructor() { }
 
-
   public submit() {
-    if (!this.form.name1) {
-      alert('請輸入公司名稱！');
+    let main = WordService.parse(this.form.name1);
+    let sub = WordService.parse(this.form.name2);
+    this.error1 = this.validate(main, '公司名稱');
+    this.error2 = this.validate(sub, '公司行號');
+    if (this.error1 || this.error2) {
+      this.words = [];
+      this.results = [];
       return;
     }
-    if (!this.form.name2) {
-      alert('請輸入公司行號！');
-      return;
+    this.words = main.words;
+    this.results = [
+      this.buildResult('主運', main.words)
+      , this.buildResult('總運勢', main.words.concat(sub.words))
+    ];
+  }
+
+  private buildResult(title: string, words: Word[]): Result {
+    let total = words.reduce((sum, w) => sum + w.num, 0);
+    return {
+      title: title
+      , name: words.map(w => w.word).join('')
+      , total: total
+      , fortune: CompanyFortuneService.getFortuneByNum(total)
+    };
+  }
+
+  private validate(parsed: WordParseResult, name: string): string {
+    if (parsed.missing.length > 0) {
+      return WordService.missingMessage(parsed.missing);
     }
-    let names = WordService.getWords(this.form.name1.split(''));
-    let subNames = WordService.getWords(this.form.name2.split(''));
-    let count1 = 0, count2 = 0;
-    let types = [];
-    for (let i in names) {
-      count1 += names[i].num;
-      types.push(names[i].type);
-    }
-    for (let i in subNames) {
-      count2 += subNames[i].num;
-    }
-    this.words = WordService.getWords(this.form.name1.split(''));
-    this.total1 = count1;
-    this.total2 = count1 + count2;
-    this.fortune1 = CompanyFortuneService.getFortuneByNum(count1);
-    this.fortune2 = CompanyFortuneService.getFortuneByNum((count1 + count2) % 80);
-    this.type = types.join('>');
+    return parsed.words.length == 0 ? '請輸入' + name : '';
   }
 }

@@ -1,0 +1,277 @@
+$brand: #d81648;
+
+.page {
+  max-width: 60em;
+  margin: 0 auto;
+  padding: 1em;
+  line-height: 1.7;
+
+  h2 {
+    margin: .6em 0 .3em 0;
+    font-size: 125%;
+  }
+
+  h3 {
+    margin: .6em 0 .3em 0;
+    font-size: 110%;
+  }
+}
+
+.panel-card {
+  margin-bottom: 1em;
+  padding: 1em;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  background-color: #fff;
+
+  // 內部沿用浮動排版的表單
+  &:after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+
+  >h2:first-child {
+    margin-top: 0;
+  }
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+
+  .cui-field {
+    flex: 1 1 14em;
+    width: auto;
+    margin-bottom: .8em;
+  }
+
+  .cui-button {
+    margin-top: 1em;
+    font-size: 100%;
+  }
+}
+
+.hint {
+  font-size: 90%;
+  color: #6b7480;
+}
+
+.long-text {
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4em;
+  cursor: pointer;
+
+  input {
+    width: 1.1em;
+    height: 1.1em;
+    margin-right: .4em;
+  }
+}
+
+.text-button {
+  padding: .3em .5em .3em 0;
+  border: 0;
+  background: none;
+  color: #1769aa;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.choice {
+  min-width: 2.75em;
+  min-height: 2.75em;
+  margin: 0 .4em .4em 0;
+  padding: .3em .7em;
+  border: 1px solid #ccd2d9;
+  border-radius: 6px;
+  background-color: #fff;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $brand;
+  }
+
+  &.active {
+    border-color: $brand;
+    background-color: $brand;
+    color: #fff;
+  }
+
+  &[disabled] {
+    border-color: #e3e6ea;
+    color: #8a929c;
+    cursor: not-allowed;
+  }
+}
+
+.steps {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  margin-bottom: 1em;
+  border: 1px solid #e3e6ea;
+  border-radius: 6px;
+  background-color: #fff;
+  scroll-margin-top: 0;
+  overflow-x: auto;
+
+  .step {
+    flex: 1 0 auto;
+    padding: .5em .6em;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    small,
+    strong {
+      display: block;
+      line-height: 1.5;
+    }
+
+    &.active {
+      border-bottom-color: $brand;
+      color: $brand;
+    }
+
+    &[disabled] {
+      color: #8a929c;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.luck-tag {
+  display: inline-block;
+  margin: 0 .4em;
+  padding: 0 .5em;
+  border-radius: 4px;
+  font-size: 85%;
+  font-weight: normal;
+  line-height: 1.7;
+  white-space: nowrap;
+
+  &.good {
+    background-color: #fde3e3;
+    color: #a81216;
+  }
+
+  &.normal {
+    background-color: #fdf0d5;
+    color: #7a5200;
+  }
+
+  &.bad {
+    background-color: #e4e7eb;
+    color: #3b4552;
+  }
+}
+
+.guess-note {
+  font-size: 85%;
+  color: #6b5a1e;
+}
+
+.choice.guess {
+  border-style: dashed;
+  border-color: #7d8792;
+}
+
+.type-tag {
+  display: inline-block;
+  padding: 0 .5em;
+  border-radius: 4px;
+  font-size: 85%;
+  line-height: 1.7;
+  background-color: #eef0f3;
+  color: #4d5560;
+
+  &[data-type="木"] {
+    background-color: #dff3e2;
+    color: #1d6b2c;
+  }
+
+  &[data-type="火"] {
+    background-color: #ffe5d9;
+    color: #a33a0b;
+  }
+
+  &[data-type="土"] {
+    background-color: #f3e8d6;
+    color: #6f4c16;
+  }
+
+  &[data-type="金"] {
+    background-color: #fbf3c4;
+    color: #665500;
+  }
+
+  &[data-type="水"] {
+    background-color: #dcecfb;
+    color: #14558f;
+  }
+}
+
+.page details {
+  border-bottom: 1px solid #e3e6ea;
+
+  summary {
+    padding: .6em 0;
+    cursor: pointer;
+  }
+
+  p {
+    padding-bottom: .8em;
+  }
+}
+
+.data-table {
+  width: 100%;
+
+  th,
+  td {
+    padding: .5em;
+    border-bottom: 1px solid #e3e6ea;
+    text-align: left;
+  }
+
+  th {
+    white-space: nowrap;
+  }
+
+  .fit {
+    width: 1%;
+    white-space: nowrap;
+  }
+}
+
+// 說明文字加長後避免蓋到下方內容
+.panel-card .cui-field {
+
+  .message,
+  .error-message {
+    position: static;
+    transform: none;
+    padding-top: .2em;
+    line-height: 1.5;
+  }
+
+  .error-message {
+    color: #b3123c;
+  }
+
+  .message {
+    color: #6b7480;
+  }
+}

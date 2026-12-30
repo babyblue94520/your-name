@@ -1,4 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { WordModule } from 'app/word/word.module';
 
 import { WordDialogComponent } from './word-dialog.component';
 
@@ -6,12 +8,12 @@ describe('WordDialogComponent', () => {
   let component: WordDialogComponent;
   let fixture: ComponentFixture<WordDialogComponent>;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ WordDialogComponent ]
-    })
-    .compileComponents();
-  }));
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [WordModule],
+      providers: [provideRouter([])]
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(WordDialogComponent);

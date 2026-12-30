@@ -3,6 +3,7 @@ import { CompanyFortune } from 'ts/data/entity/entity';
 import { CompanyFortuneService } from 'ts/service/company-fortune-service';
 
 @Component({
+  standalone: false,
   selector: 'app-company-description',
   templateUrl: './company-description.component.html',
   styleUrls: ['./company-description.component.scss'],

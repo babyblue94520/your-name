@@ -9,6 +9,7 @@ import { NameComponent } from './name.component';
 import { NameFindComponent } from './name-find/name-find.component';
 import { NameNumComponent } from './name-num/name-num.component';
 import { NameFortuneComponent } from './name-fortune/name-fortune.component';
+import { NameResultComponent } from './name-result/name-result.component';
 
 @NgModule({
   imports: [
@@ -23,6 +24,7 @@ import { NameFortuneComponent } from './name-fortune/name-fortune.component';
     , NameFindComponent
     , NameNumComponent
     , NameFortuneComponent
+    , NameResultComponent
   ]
 })
 export class NameModule {

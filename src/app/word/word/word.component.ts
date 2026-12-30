@@ -4,15 +4,14 @@ import { DomUtil } from 'ts/util/dom-util';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   ViewChild,
 } from '@angular/core';
 import { WordDialogComponent } from '../word-dialog/word-dialog.component';
 import { WordService } from 'ts/service/word-service';
 import { DownloadUtil } from 'ts/util/download-util';
-import { Word } from 'ts/constant/word';
+import { Word, WordHome } from 'ts/constant/word';
 
-
-declare var Words: Word[];
 
 interface SearchForm {
   word: string;
@@ -29,34 +28,33 @@ function defaultForm(): SearchForm {
 }
 
 @Component({
+  standalone: false,
   selector: 'app-word'
   , templateUrl: './word.component.html'
   , styleUrls: ['./word.component.scss']
   , changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WordComponent extends BasicComponent {
+export class WordComponent extends BasicComponent implements OnDestroy {
   public grid: Grid.Grid<Word>;
 
   @ViewChild(WordDialogComponent)
   public dialog: WordDialogComponent;
   @Cache.session('Word', defaultForm())
   public searchForm: SearchForm;
-
-  public words = Words
-    .filter(w => {
-      return !w.type;
-    })
-    // .sort((a, b) => {
-    //   let ac = String(a.content), bc = String(b.content);
-    //   return ac.length > bc.length ? -1 : ac.length == bc.length ? 0 : 1;
-    // })
-    ;
+  /** 取消補充字典的載入通知 */
+  private offExtraLoaded: () => void;
 
   constructor() {
     super();
     this.grid = this.buildGrid();
     this.grid.load();
-    console.log(this.words);
+    this.offExtraLoaded = WordHome.onExtraLoaded(() => this.grid.reload());
+    WordHome.loadExtra();
+  }
+
+  ngOnDestroy() {
+    super.ngOnDestroy();
+    this.offExtraLoaded();
   }
 
   /**
@@ -71,6 +69,7 @@ export class WordComponent extends BasicComponent {
    */
   public clean() {
     this.searchForm = defaultForm();
+    this.search();
   }
 
   /**
@@ -82,10 +81,21 @@ export class WordComponent extends BasicComponent {
   }
 
   public download() {
-    // WordService.findAll({ sort: ['num'] }, (result) => {
-    WordService.findAll({ sort: ['type'] }, (result) => {
-      console.log(this.words[0], result.data[0], Words[0], this.words[0] == result.data[0], this.words[0] == Words[0], Words[0] == result.data[0]);
-      DownloadUtil.js('words.js', 'var Words = ' + JSON.stringify(result.data) + ';');
+    WordService.findAll({}, (result) => {
+      DownloadUtil.js('words.js', 'var Words = ' + JSON.stringify(result.data.filter(w => !w.extra)) + ';');
+    });
+  }
+
+  /**
+   * 下載補充字典
+   */
+  public downloadExtra() {
+    if (WordHome.extraState != 'loaded') {
+      alert('補充字典還沒載入完成，請稍候再試');
+      return;
+    }
+    WordService.findAll({}, (result) => {
+      DownloadUtil.js('words-extra.js', 'var WordsExtra = ' + JSON.stringify(result.data.filter(w => w.extra)) + ';');
     });
   }
 
@@ -94,7 +104,7 @@ export class WordComponent extends BasicComponent {
    */
   public remove = (record: Word, index, e: Event) => {
     e.stopPropagation();
-    if (!window.confirm('您確定要刪除紀錄?')) {
+    if (!window.confirm('確定要刪除「' + record.word + '」？')) {
       return;
     }
     WordService.remove(record, (result) => {
@@ -118,7 +128,7 @@ export class WordComponent extends BasicComponent {
    */
   private buildGrid() {
     return Grid.GridBuilder.build({
-      size: 1000
+      size: 50
       , singleSort: false
       , rowColumns: [
         {
@@ -142,9 +152,18 @@ export class WordComponent extends BasicComponent {
           value: 'word', name: '字', align: 'left', width: '1%', canSort: true
         }
         , { value: 'num', name: '筆劃', align: 'left', width: '1%', canSort: true }
-        , { value: 'sound', name: '音', align: 'left', width: '1%' }
-        , { value: 'type', name: '五行', align: 'left', width: '1%', canSort: true }
-        , { value: 'content', name: '字義', align: 'left', width: '100%', maxWidth: '1000px' }
+        , {
+          value: 'sound', name: '音', align: 'left', width: '1%'
+          , onRender: (value) => value || '不詳'
+        }
+        , {
+          value: 'type', name: '五行', align: 'left', width: '1%', canSort: true
+          , onRender: (value, record) => value + (record.guess ? '（推定）' : '')
+        }
+        , {
+          value: 'content', name: '字義', align: 'left', width: '100%', maxWidth: '1000px'
+          , onRender: (value) => value || '未收錄'
+        }
       ]
       , contentColumns: [
         {
@@ -152,7 +171,7 @@ export class WordComponent extends BasicComponent {
         }
       ]
       , onLoad: (pageable: Grid.IPageable, callback: Grid.ILoad<Word>) => {
-        WordService.findAll(pageable, (result) => {
+        WordService.search(this.searchForm, pageable.sort, (result) => {
           if (result.success) {
             callback(result.data);
           } else {

@@ -1,4 +1,5 @@
-import * as _ from 'lodash';
+import floor from 'lodash/floor';
+import round from 'lodash/round';
 
 export abstract class MoneyUtil {
     /**
@@ -8,7 +9,7 @@ export abstract class MoneyUtil {
      */
     public static floorFormat(value: any, n: number = 2): string {
         if (isNaN(value)) { return value; }
-        return MoneyUtil.format(_.floor(value, isNaN(n) ? 2 : n).toFixed(n));
+        return MoneyUtil.format(floor(value, isNaN(n) ? 2 : n).toFixed(n));
     }
 
     /**
@@ -18,7 +19,7 @@ export abstract class MoneyUtil {
      */
     public static roundFormat(value: any, n: number = 2): string {
         if (isNaN(value)) { return value; }
-        return MoneyUtil.format(_.round(value, isNaN(n) ? 2 : n).toFixed(n));
+        return MoneyUtil.format(round(value, isNaN(n) ? 2 : n).toFixed(n));
     }
 
     /**

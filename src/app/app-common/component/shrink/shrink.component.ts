@@ -10,6 +10,7 @@ import {
 import { Async } from '@cui/core';
 
 @Component({
+  standalone: false,
   selector: 'app-shrink',
   templateUrl: './shrink.component.html',
   styleUrls: ['./shrink.component.scss'],

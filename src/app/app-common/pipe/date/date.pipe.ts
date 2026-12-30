@@ -3,6 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { AppConfig } from 'ts/app-config';
 
 @Pipe({
+  standalone: false,
   name: 'date'
 })
 export class DatePipe implements PipeTransform {

@@ -4,6 +4,12 @@
   outline: none;
 }
 
+// 鍵盤操作時要看得到焦點
+:focus-visible {
+  outline: 2px solid $primary-color1;
+  outline-offset: 2px;
+}
+
 .cui-button-row {
   float: left;
   width: 100%;

@@ -1,16 +1,8 @@
-<div class="space-3"></div>
-<div class="cui-col-xs32-12 cui-col-sm-10 cui-col-sm-offset-1 cui-col-lg-8 cui-col-lg-offset-2">
-  <h2>1-81</h2>
-  <table>
-    <tr>
-      <th align="center" nowrap>筆劃</th>
-      <th align="center" nowrap>吉凶</th>
-      <th align="center" nowrap>義釋</th>
-    </tr>
-    <tr *ngFor="let fortune of fortunes">
-      <td width="1%" align="center" nowrap>{{fortune.num}}</td>
-      <td width="1%" align="center" nowrap>{{fortune.luck}}</td>
-      <td width="100%" [innerText]="fortune.title+'\n'+fortune.content"></td>
-    </tr>
-  </table>
+<div class="page">
+  <h2>1-81 數吉凶</h2>
+  <p class="hint">點選項目可以展開詳細說明。</p>
+  <details *ngFor="let fortune of fortunes">
+    <summary><strong>{{fortune.num}}</strong><app-luck [luck]="fortune.luck"></app-luck>{{fortune.title}}</summary>
+    <p class="long-text">{{fortune.content}}</p>
+  </details>
 </div>

@@ -125,9 +125,9 @@ export class WindowManager {
             }
             // 有設定視窗大小的視窗，無法重新設定大小，必須先關閉
             this.doClose(data.id);
-            this._windows[data.id] = window.open(data.url, data.id, configString.join(','), false);
+            this._windows[data.id] = window.open(data.url, data.id, configString.join(','));
         } else {
-            this._windows[data.id] = window.open(data.url, data.id, null, false);
+            this._windows[data.id] = window.open(data.url, data.id);
         }
     }
 

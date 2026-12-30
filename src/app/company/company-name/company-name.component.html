@@ -1,53 +1,39 @@
-<div class="space-3"></div>
-<div class="cui-col-xs32-12 cui-col-sm-10 cui-col-sm-offset-1 cui-col-lg-8 cui-col-lg-offset-2">
-  <div class="space-1"></div>
-  <div class="cui-field">
-    <input type="text" [(ngModel)]="form.name1" required>
-    <label>公司名稱(主運)</label>
-    <div class="message">ex:鴻海</div>
-  </div>
-  <div class="cui-field">
-    <input type="text" [(ngModel)]="form.name2" required>
-    <label>公司行號(從運)</label>
-    <div class="message">ex:股份有限公司</div>
-  </div>
-  <div class="space-1"></div>
-  <div class="cui-button-row center">
-    <button class="cui-button" (click)="submit()">看運勢</button>
-  </div>
-  <div class="space-1"></div>
+<div class="page">
+  <form class="panel-card" (ngSubmit)="submit()" autocomplete="off">
+    <div class="form-row">
+      <div class="cui-field">
+        <input type="text" id="company-name" name="name1" [(ngModel)]="form.name1" required [attr.aria-invalid]="!!error1">
+        <label for="company-name">公司名稱（主運）</label>
+        <div class="message" *ngIf="!error1">例如：鴻海</div>
+        <div class="error-message" role="alert" *ngIf="error1">{{error1}}</div>
+      </div>
+      <div class="cui-field">
+        <input type="text" id="company-type" name="name2" [(ngModel)]="form.name2" required [attr.aria-invalid]="!!error2">
+        <label for="company-type">公司行號（從運）</label>
+        <div class="message" *ngIf="!error2">例如：股份有限公司</div>
+        <div class="error-message" role="alert" *ngIf="error2">{{error2}}</div>
+      </div>
+      <button type="submit" class="cui-button">看運勢</button>
+    </div>
+  </form>
 
-  <fieldset *ngIf="fortune1" class="cui-col-xs32-12">
-    <legend><strong>公司主運({{fortune1.luck}})</strong></legend>
-    <span>名稱：</span><span>{{form.name1}}</span><br>
-    <span>筆劃：</span><span>{{fortune1.num}}(原:{{total1}})</span>
-    <br>
-    <span>五行：</span><span>{{fortune1.type}}</span>
-    <br>
-    <span>五行順序：</span><span>{{type}}</span>
-    <br>
-    <span>譯釋：</span><span>{{fortune1.content}}</span>
-    <br>
-    <ng-container *ngIf="words">
-      <fieldset *ngFor="let word of words">
-        <legend><strong>{{word.word}}</strong></legend>
-        <strong>發音：</strong><span>{{word.sound}}</span>
-        <br>
-        <strong>筆劃：</strong><span>{{word.num}}</span>
-        <br>
-        <strong>五行：</strong><span>{{word.type}}</span>
-        <br>
-        <strong>譯釋：</strong><span>{{word.content}}</span>
-      </fieldset>
-    </ng-container>
-  </fieldset>
-  <fieldset *ngIf="fortune2" class="cui-col-xs32-12">
-    <legend><strong>總運勢({{fortune2.luck}})</strong>
-    </legend>
-    <span>名稱：</span><span>{{form.name1}}{{form.name2}}</span><br>
-    <span>筆劃：</span><span>{{fortune2.num}}(原:{{total2}})</span><br>
-    <span>五行：</span><span>{{fortune2.type}}</span><br>
-    <span>譯釋：</span><span>{{fortune2.content}}</span><br>
-  </fieldset>
+  <section class="panel-card" *ngFor="let result of results">
+    <h2>{{result.title}}：{{result.fortune.name}}<app-luck [luck]="result.fortune.luck"></app-luck></h2>
+    <p>
+      {{result.name}}，共 {{result.total}} 劃<ng-container *ngIf="result.total > 80">（以 {{result.fortune.num}} 劃計算）</ng-container>
+      <span class="type-tag" [attr.data-type]="result.fortune.type">{{result.fortune.type}}</span>
+    </p>
+    <p>{{result.fortune.content}}</p>
+  </section>
 
+  <section class="panel-card" *ngIf="words.length > 0">
+    <h2>單字解說</h2>
+    <p>五行順序：
+      <ng-container *ngFor="let word of words;let last = last">
+        <span class="type-tag" [attr.data-type]="word.type">{{word.type || '未收錄'}}</span><span class="guess-note" *ngIf="word.guess">（推定）</span><span *ngIf="!last"> → </span>
+      </ng-container>
+    </p>
+    <p class="hint">筆劃採康熙字典計算。五行依木→火→土→金→水的順序相生較佳。</p>
+    <app-word-card *ngFor="let word of words" [word]="word"></app-word-card>
+  </section>
 </div>

@@ -1,0 +1,15 @@
+.group {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: .4em;
+
+  .type-tag {
+    flex: none;
+    margin: .6em .4em 0 0;
+  }
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}

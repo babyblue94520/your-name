@@ -1,0 +1,10 @@
+<p class="hint" *ngIf="hasGuess">虛線框的字，五行是依部首、聲母推定，僅供參考。</p>
+<div class="group" *ngFor="let group of groups">
+  <div class="type-tag" [attr.data-type]="group.type">{{group.name}}</div>
+  <div class="words">
+    <button type="button" class="choice" *ngFor="let word of group.words;trackBy:trackWord"
+      [class.active]="selected == word" [class.guess]="word.guess" [attr.aria-pressed]="selected == word" [title]="word.sound + '　' + word.num + ' 劃' + (word.guess ? '　五行為推定' : '')"
+      (click)="pick.emit(word)">{{prefix}}{{word.word}}</button>
+  </div>
+</div>
+<p class="hint" *ngIf="groups.length == 0">沒有常用字，可勾選「顯示罕用字」再看看。</p>

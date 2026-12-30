@@ -1,7 +1,7 @@
 
 import { AppRoute as AppRouteOrigin } from 'ts/ng/router/app';
 import { StoreNode, IStoreListener } from '@cui/core';
-import { OnDestroy } from '@angular/core';
+import { Directive, OnDestroy } from '@angular/core';
 import { Global as GlobalOrigin } from 'ts/globle';
 import { BasicState as BasicStateOrigin } from 'ts/constant/basic-state';
 
@@ -13,6 +13,7 @@ interface NodeHandlers {
     [key: string]: IStoreListener[];
 }
 
+@Directive()
 export abstract class BasicComponent implements OnDestroy {
     public BasicState = BasicStateOrigin;
     public Global = GlobalOrigin;

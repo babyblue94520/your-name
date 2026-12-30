@@ -1,6 +1,7 @@
+@use 'sass:math';
 @import 'base/themes';
 @import 'base/function';
-$block-width:100%/7;
+$block-width:math.div(100%, 7);
 
 html,
 body {

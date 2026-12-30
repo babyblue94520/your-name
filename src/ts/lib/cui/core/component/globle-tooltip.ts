@@ -1,4 +1,4 @@
-import { Async } from "../decorators/async";
+import { Async } from '../decorators/async';
 
 export abstract class GlobleTooltip {
     private static wrap: HTMLDivElement;

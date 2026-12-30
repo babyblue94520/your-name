@@ -1,0 +1,45 @@
+<ng-container *ngIf="result">
+  <div class="grids">
+    <div class="grid" *ngFor="let grid of result.grids">
+      <div class="grid-name">{{grid.name}}</div>
+      <div class="grid-num">{{grid.total}}<small>劃</small></div>
+      <div>
+        <span class="type-tag" [attr.data-type]="grid.type">{{grid.type}}</span>
+        <app-luck [luck]="grid.fortune.luck"></app-luck>
+      </div>
+      <div class="hint">{{grid.description}}</div>
+    </div>
+  </div>
+
+  <div class="three">
+    <strong>三才配置　{{result.three.type}}</strong>
+    <app-luck [luck]="result.three.luck"></app-luck>
+    <p>{{result.three.title}}</p>
+  </div>
+
+  <h3>詳細說明</h3>
+  <details>
+    <summary>三才總論</summary>
+    <p class="long-text">{{result.three.content}}</p>
+  </details>
+  <details *ngIf="result.basic">
+    <summary>基礎運（人格＋地格：{{result.basic.type}}）<app-luck [luck]="result.basic.luck"></app-luck></summary>
+    <p class="long-text">{{result.basic.content}}</p>
+  </details>
+  <details *ngIf="result.success">
+    <summary>成功運（天格＋人格：{{result.success.type}}）<app-luck [luck]="result.success.luck"></app-luck></summary>
+    <p class="long-text">{{result.success.content}}</p>
+  </details>
+  <details *ngIf="result.sociality">
+    <summary>社交運（人格＋外格：{{result.sociality.type}}）<app-luck [luck]="result.sociality.luck"></app-luck></summary>
+    <p class="long-text">{{result.sociality.content}}</p>
+  </details>
+  <details *ngIf="result.sick">
+    <summary>凶患數病原</summary>
+    <p class="long-text">{{result.sick.content}}</p>
+  </details>
+  <details *ngFor="let grid of result.grids">
+    <summary>{{grid.name}} {{grid.total}} 劃<app-luck [luck]="grid.fortune.luck"></app-luck></summary>
+    <p class="long-text"><strong>{{grid.fortune.title}}</strong><br>{{grid.fortune.content}}</p>
+  </details>
+</ng-container>

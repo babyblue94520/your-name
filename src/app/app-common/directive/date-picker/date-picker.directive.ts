@@ -7,6 +7,7 @@ import { PickerType } from '@cui/core';
  * 日期選擇器
  */
 @Directive({
+  standalone: false,
   selector: '[appDatePicker]'
 })
 export class DatePickerDirective implements OnDestroy {
